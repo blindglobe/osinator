@@ -95,5 +95,7 @@ dns = true
 # rdap = true
 # subdomains = true
 # asn-geo = true
+# urlhaus = true   # opt in after `osinator config set-key urlhaus`
+# otx = true
 # breach-db = true   # opt in after `osinator config set-key hibp`
 """

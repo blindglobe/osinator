@@ -55,9 +55,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #4 — Threat-intel feeds (URLhaus, AlienVault OTX)
 **Labels**: epic, collection
-**Status**: open
+**Status**: closed
 **Description**: Free, read-only threat-intel lookups (URLhaus, OTX).
-**Acceptance criteria**: adapter registered; ethics opt-in; local + internet tests
+**Acceptance criteria**:
+- [x] Adapter registered; ethics opt-in (urlhaus, otx)
+- [x] Local + internet tests
 
 ### #5 — GitHub/code-search adapter
 **Labels**: epic, collection
@@ -303,9 +305,9 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 - Shipped: v0.1.0 (`3e8e3d1`) — cases, adapters (DNS, RDAP, breach-db), Markdown
   reports, audit log, keyring storage, git workflow, tests
-- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`), certificate-transparency subdomain enumeration (`7f168bc`), ASN/geo lookup
-- In progress: Epic 1 — 3 of 5 done
-- Next step: #4 threat-intel feeds (URLhaus, AlienVault OTX)
+- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`), certificate-transparency subdomain enumeration (`7f168bc`), ASN/geo lookup (`4e0e653`), threat-intel feeds (URLhaus, OTX)
+- In progress: Epic 1 — 4 of 5 done
+- Next step: #5 GitHub/code-search adapter
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

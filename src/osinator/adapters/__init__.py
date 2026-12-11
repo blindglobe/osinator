@@ -7,12 +7,22 @@ from .asn_geo import AsnGeoAdapter
 from .base import BaseAdapter, EthicsViolation
 from .breach_db import BreachDbAdapter
 from .example_dns import DnsAdapter
+from .otx import OtxAdapter
 from .rdap import RdapAdapter
 from .subdomains import SubdomainAdapter
+from .urlhaus import UrlhausAdapter
 
 ADAPTERS: dict[str, type[BaseAdapter]] = {
     a.name: a
-    for a in (DnsAdapter, BreachDbAdapter, RdapAdapter, SubdomainAdapter, AsnGeoAdapter)
+    for a in (
+        DnsAdapter,
+        BreachDbAdapter,
+        RdapAdapter,
+        SubdomainAdapter,
+        AsnGeoAdapter,
+        UrlhausAdapter,
+        OtxAdapter,
+    )
 }
 
 

@@ -136,6 +136,57 @@ Requires an IP address (not a hostname). Evidence shape:
 }
 ```
 
+### Threat-intel feeds
+
+Two read-only feeds for URL reputation lookups:
+
+- **`urlhaus`** — abuse.ch's malicious-URL database. Free with a free
+  Auth-Key (registration at [abuse.ch](https://abuse.ch/)); the key is stored
+  via `osinator config set-key urlhaus` (or an env var named in the config).
+- **`otx`** — AlienVault OTX general indicator lookup. No API key required.
+
+```bash
+# edit config: [ethics.sources] urlhaus = true / otx = true
+osinator lookup --source urlhaus --query https://example.com/malware.exe --case <case-id>
+osinator lookup --source otx --query https://example.com --case <case-id>
+```
+
+Both require a full URL (`http://` or `https://`). `urlhaus` evidence shape:
+
+```json
+{
+  "query": "https://example.com/malware.exe",
+  "type": "url",
+  "status": "ok",
+  "id": "105821",
+  "urlhaus_reference": "https://urlhaus.abuse.ch/url/105821/",
+  "url_status": "online",
+  "host": "example.com",
+  "date_added": "2019-01-19 01:33:26 UTC",
+  "last_online": null,
+  "threat": "malware_download",
+  "blacklists": {"spamhaus_dbl": "abused_legit_malware", "surbl": "listed"},
+  "tags": ["emotet", "epoch2"]
+}
+```
+
+`status` is the API's `query_status` (`ok`, `no_results`, ...). `otx` evidence shape:
+
+```json
+{
+  "query": "https://example.com",
+  "type": "url",
+  "domain": "example.com",
+  "hostname": "Unavailable",
+  "validation": [{"name": "Whitelisted domain", "source": "whitelist", "message": "..."}],
+  "pulse_count": 1,
+  "pulses": [{"name": "Phishing URL reported by C M", "tags": ["phishing", "dashboard"], "modified": "2026-11-22T23:50:07.527000"}],
+  "false_positive_count": 0,
+  "alexa": "http://www.alexa.com/siteinfo/example.com",
+  "whois": "http://whois.domaintools.com/example.com"
+}
+```
+
 ### Breach database adapter
 
 `breach-db` checks an account against HaveIBeenPwned's breached-account API.
@@ -282,6 +333,8 @@ src/osinator/
 │   ├── breach_db.py    # breached-account check (HIBP)
 │   ├── subdomains.py   # subdomain enumeration via CT logs (crt.sh)
 │   ├── asn_geo.py      # IP geolocation/ASN via ipwho.is
+│   ├── urlhaus.py      # malicious-URL lookup (abuse.ch)
+│   ├── otx.py          # AlienVault OTX URL indicator lookup
 │   └── __init__.py     # registry
 └── schema/
     └── case.schema.json
