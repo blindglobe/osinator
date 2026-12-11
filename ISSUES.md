@@ -299,8 +299,8 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 ### #41 — Detection-only decoys
 **Labels**: epic, llm, training, compliance
 **Status**: open
-**Description**: Classify synthetic/fabricated records. **Open question: confirm decoy definition first — generation is out of scope.**
-**Acceptance criteria**: definition confirmed; tests
+**Description**: Decoys = false positives and false negatives for training. How they will be used is still to be defined. Generation is out of scope.
+**Acceptance criteria**: definition confirmed (decoys = FP/FN for training — done; usage TBD); tests
 
 ---
 
@@ -318,6 +318,6 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ## Open questions
 
-- How many Epic 1 adapters before enrichment starts? (cap at 3–4)
-- Where does the graph/timeline live? (derived from evidence vs. inside case JSON — propose: derived)
-- What does "decoys" mean for Epic 9? (detection/classification vs. generation — generation is out of scope)
+- How many Epic 1 adapters before enrichment starts? — resolved: Epic 1 done with 5 (past the 3–4 cap)
+- Where does the graph/timeline live? — resolved: derived from evidence, not stored in case JSON
+- What does "decoys" mean for Epic 9? — resolved: false positives and false negatives for training; how they will be used is still to be defined. Generation is out of scope.

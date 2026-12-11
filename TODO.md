@@ -102,10 +102,10 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - ⬜ Dataset prep from verified cases (first-party data, consent/PII rules)
 - ⬜ MLX training (Apple Silicon) — out of runtime, in `train/`
 - ⬜ Holdout evaluation (verified-case holdout set)
-- ⬜ Detection-only decoys (classify synthetic/fabricated records) — **open question**: confirm decoy definition before building
+- ⬜ Detection-only decoys — false positives and false negatives for training (usage still to be defined)
 
 ## Open questions
 
-- [ ] How many Epic 1 adapters before enrichment starts? (cap at 3–4)
-- [ ] Where does the graph/timeline live? (derived from evidence vs. inside case JSON — propose: derived)
-- [ ] What does "decoys" mean for Epic 9? (detection/classification vs. generation — generation is out of scope)
+- [x] How many Epic 1 adapters before enrichment starts? — resolved: Epic 1 done with 5 (past the 3–4 cap)
+- [x] Where does the graph/timeline live? — resolved: derived from evidence, not stored in case JSON
+- [x] What does "decoys" mean for Epic 9? — resolved: false positives and false negatives for training; how they will be used is still to be defined. Generation is out of scope.
