@@ -4,7 +4,7 @@ Mirror of `TODO.md` — **keep in sync**. Every issue here must exist in TODO.md
 and vice versa; status changes must propagate both ways. See AGENTS.md →
 "Backlog sync".
 
-**Last synced**: 2026-12-12
+**Last synced**: 2026-12-11
 
 ---
 
@@ -13,8 +13,14 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 ### #0 — Baseline release: v0.1.0
 **Labels**: epic, release
 **Status**: closed
-**Description**: Initial release — cases, pluggable adapters (DNS, breach-db), Markdown reports, mandatory audit log, keyring key storage, git workflow, local/internet test split, v0.1.0 tag.
+**Description**: Initial release — cases, pluggable adapters (passive DNS, RDAP, breach-db), Markdown reports, mandatory audit log, keyring key storage, git workflow, local/internet test split (36 local + 3 internet-marked), v0.1.0 tag.
 **Acceptance criteria**: all met — ✅
+
+### #42 — Rename osint → osinator
+**Labels**: epic, release
+**Status**: closed
+**Description**: Rename product to avoid name-space clashing. Package, CLI, config dir, keyring service, env var, skill renamed; discipline term "OSINT" kept.
+**Acceptance criteria**: all met — ✅ (`2e0f72f`)
 
 ---
 
@@ -290,6 +296,14 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 **Acceptance criteria**: definition confirmed; tests
 
 ---
+
+## Current status
+
+- Shipped: v0.1.0 (`3e8e3d1`) — cases, adapters (DNS, RDAP, breach-db), Markdown
+  reports, audit log, keyring storage, git workflow, tests
+- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`)
+- In progress: Epic 1 — 1 of 5 done
+- Next step: #2 certificate-transparency subdomain enumeration
 
 ## Open questions
 

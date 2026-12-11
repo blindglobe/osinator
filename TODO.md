@@ -5,20 +5,32 @@ Status legend: `⬜` not started · `🟡` in progress · `✅` done
 Keep this file and `ISSUES.md` in sync — every item added, changed, or
 completed in one must be reflected in the other. See AGENTS.md → "Backlog sync".
 
-**Last synced**: 2026-12-12
+**Last synced**: 2026-12-11
 
 ---
+
+## Current status
+
+- **Shipped**: v0.1.0 (tagged `3e8e3d1`) — cases, adapters (passive DNS, RDAP,
+  HIBP breach-db), Markdown reports, audit log, keyring key storage, git
+  workflow, tests (36 local + 3 internet-marked)
+- **Done since v0.1.0**: RDAP/WHOIS adapter (`bdd31c4`), rename
+  osint → osinator (`2e0f72f`)
+- **In progress**: Epic 1 — Broaden collection (1 of 5 done)
+- **Next step**: Epic 1 — #2 certificate-transparency subdomain enumeration
+  (cap at 3–4 adapters before enrichment starts)
 
 ## Done (v0.1.0)
 
 - ✅ Cases — JSON files, schema-validated, shared via separate git repo
-- ✅ Adapters — passive DNS, HIBP breach-db; ethics-gated, audited, pluggable
+- ✅ Adapters — passive DNS, RDAP, HIBP breach-db; ethics-gated, audited, pluggable
 - ✅ Markdown reports
 - ✅ Audit log (mandatory, local-only)
 - ✅ API key storage (OS keyring, env-var fallback)
 - ✅ Git status/pull/push workflow for the shared cases repo
-- ✅ Tests — 34 local + 2 internet-marked, local/internet split
+- ✅ Tests — 36 local + 3 internet-marked, local/internet split
 - ✅ v0.1.0 tagged
+- ✅ Rename osint → osinator (avoid name-space clashing)
 
 ## Epic 1 — Broaden collection
 
