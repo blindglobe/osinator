@@ -3,6 +3,7 @@ registering it here."""
 from __future__ import annotations
 
 from ..config import Config
+from .asn_geo import AsnGeoAdapter
 from .base import BaseAdapter, EthicsViolation
 from .breach_db import BreachDbAdapter
 from .example_dns import DnsAdapter
@@ -10,7 +11,8 @@ from .rdap import RdapAdapter
 from .subdomains import SubdomainAdapter
 
 ADAPTERS: dict[str, type[BaseAdapter]] = {
-    a.name: a for a in (DnsAdapter, BreachDbAdapter, RdapAdapter, SubdomainAdapter)
+    a.name: a
+    for a in (DnsAdapter, BreachDbAdapter, RdapAdapter, SubdomainAdapter, AsnGeoAdapter)
 }
 
 

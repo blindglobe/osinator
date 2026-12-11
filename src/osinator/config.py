@@ -94,5 +94,6 @@ enabled = true
 dns = true
 # rdap = true
 # subdomains = true
+# asn-geo = true
 # breach-db = true   # opt in after `osinator config set-key hibp`
 """

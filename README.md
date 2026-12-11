@@ -107,6 +107,35 @@ Evidence shape:
 }
 ```
 
+### ASN/geo lookup adapter
+
+`asn-geo` resolves an IP address to its ASN, organization, and geolocation via
+[ipwho.is](https://ipwho.is) (free, read-only; no API key).
+
+```bash
+# edit config: [ethics.sources] asn-geo = true
+osinator lookup --source asn-geo --query 8.8.8.8 --case <case-id>
+```
+
+Requires an IP address (not a hostname). Evidence shape:
+
+```json
+{
+  "query": "8.8.8.8",
+  "type": "ip",
+  "asn": 15169,
+  "org": "Google LLC",
+  "isp": "Google LLC",
+  "country": "United States",
+  "country_code": "US",
+  "region": "California",
+  "city": "San Jose",
+  "latitude": 37.3393939,
+  "longitude": -121.8949553,
+  "timezone": "America/Los_Angeles"
+}
+```
+
 ### Breach database adapter
 
 `breach-db` checks an account against HaveIBeenPwned's breached-account API.
@@ -252,6 +281,7 @@ src/osinator/
 │   ├── rdap.py         # domain/IP ownership via RDAP
 │   ├── breach_db.py    # breached-account check (HIBP)
 │   ├── subdomains.py   # subdomain enumeration via CT logs (crt.sh)
+│   ├── asn_geo.py      # IP geolocation/ASN via ipwho.is
 │   └── __init__.py     # registry
 └── schema/
     └── case.schema.json

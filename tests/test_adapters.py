@@ -270,3 +270,64 @@ def test_subdomains_live():
     result = adapter.run("example.com")
     assert result["type"] == "domain"
     assert isinstance(result["subdomains"], list)
+
+
+SAMPLE_ASN_GEO_RESPONSE = {
+    "ip": "8.8.8.8",
+    "success": True,
+    "type": "IPv4",
+    "country": "United States",
+    "country_code": "US",
+    "region": "California",
+    "city": "San Jose",
+    "latitude": 37.3393939,
+    "longitude": -121.8949553,
+    "connection": {"asn": 15169, "org": "Google LLC", "isp": "Google LLC", "domain": "google.com"},
+    "timezone": {"id": "America/Los_Angeles", "abbr": "PST"},
+}
+
+
+def test_asn_geo_parsing(tmp_path):
+    cfg = _config(tmp_path, sources={"asn-geo": True})
+    adapter = adapters.get_adapter("asn-geo", cfg)
+
+    def handler(request):
+        assert "ipwho.is" in str(request.url)
+        assert "/8.8.8.8" in str(request.url)
+        return httpx.Response(200, json=SAMPLE_ASN_GEO_RESPONSE)
+
+    adapter.client = _mock_client(handler)
+    result = adapter.run("8.8.8.8")
+    assert result["type"] == "ip"
+    assert result["query"] == "8.8.8.8"
+    assert result["asn"] == 15169
+    assert result["org"] == "Google LLC"
+    assert result["isp"] == "Google LLC"
+    assert result["country"] == "United States"
+    assert result["country_code"] == "US"
+    assert result["region"] == "California"
+    assert result["city"] == "San Jose"
+    assert result["timezone"] == "America/Los_Angeles"
+
+
+def test_asn_geo_rejects_non_ip(tmp_path):
+    cfg = _config(tmp_path, sources={"asn-geo": True})
+    adapter = adapters.get_adapter("asn-geo", cfg)
+    with pytest.raises(ValueError, match="IP address"):
+        adapter.run("not-an-ip")
+
+
+@pytest.mark.internet
+def test_asn_geo_live():
+    from osinator.config import Config, Ethics
+
+    cfg = Config(
+        path=Path("/tmp/x"),
+        cases_repo=None,
+        audit_log=Path("/tmp/x-audit.jsonl"),
+        ethics=Ethics(enabled=False),
+    )
+    adapter = adapters.get_adapter("asn-geo", cfg)
+    result = adapter.run("8.8.8.8")
+    assert result["type"] == "ip"
+    assert result["asn"] == 15169

@@ -47,9 +47,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #3 — ASN/geo lookup
 **Labels**: epic, collection
-**Status**: open
+**Status**: closed
 **Description**: ASN/geo for an IP via a free public API.
-**Acceptance criteria**: adapter registered; ethics opt-in; local + internet tests
+**Acceptance criteria**:
+- [x] Adapter registered; ethics opt-in
+- [x] Local + internet tests
 
 ### #4 — Threat-intel feeds (URLhaus, AlienVault OTX)
 **Labels**: epic, collection
@@ -301,9 +303,9 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 - Shipped: v0.1.0 (`3e8e3d1`) — cases, adapters (DNS, RDAP, breach-db), Markdown
   reports, audit log, keyring storage, git workflow, tests
-- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`), certificate-transparency subdomain enumeration
-- In progress: Epic 1 — 2 of 5 done
-- Next step: #3 ASN/geo lookup
+- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`), certificate-transparency subdomain enumeration (`7f168bc`), ASN/geo lookup
+- In progress: Epic 1 — 3 of 5 done
+- Next step: #4 threat-intel feeds (URLhaus, AlienVault OTX)
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 
