@@ -90,6 +90,18 @@ The repo ignores, and why:
 If you add a new generated directory or local file type, add it to
 `.gitignore` with a comment explaining why — and keep `uv.lock` tracked.
 
+## Backlog sync
+
+`TODO.md` and `ISSUES.md` are two views of the same backlog. They must stay
+in sync:
+
+- Any new issue, status change, or acceptance-criteria change in one must be
+  reflected in the other in the same commit.
+- New work goes in TODO.md first; mirror it into ISSUES.md (GitHub-issue
+  style) with the next available issue number.
+- Update the `Last synced` line in both files when you change either.
+- Never close an issue in one file without closing it in the other.
+
 ## Team workflow
 
 1. One git repo holds `cases/*.json` — clone it per machine.

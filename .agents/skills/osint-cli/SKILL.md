@@ -32,6 +32,11 @@ uv run osint repo pull
 uv run osint repo push
 ```
 
+## Backlog sync
+
+`TODO.md` and `ISSUES.md` are mirrors — update both in the same change and
+bump `Last synced` in both files. See AGENTS.md → "Backlog sync".
+
 ## Tests
 
 ```bash

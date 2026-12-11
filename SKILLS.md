@@ -18,6 +18,11 @@ logging, the case schema contract, and the local/internet test split.
 **Key rules**: never bypass `BaseAdapter.run()`; never disable the ethics
 gate or audit log; never commit secrets, audit logs, or case files.
 
+## Backlog sync
+
+`TODO.md` and `ISSUES.md` are mirrors of each other — keep both updated in
+the same change. Full rule in `AGENTS.md` → "Backlog sync".
+
 ## How to add a skill
 
 1. Create `.agents/skills/<name>/SKILL.md` with frontmatter

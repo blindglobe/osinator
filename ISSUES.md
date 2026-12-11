@@ -1,0 +1,298 @@
+# Issues — GitHub-issue-style backlog
+
+Mirror of `TODO.md` — **keep in sync**. Every issue here must exist in TODO.md
+and vice versa; status changes must propagate both ways. See AGENTS.md →
+"Backlog sync".
+
+**Last synced**: 2026-12-11
+
+---
+
+## Done (v0.1.0)
+
+### #0 — Baseline release: v0.1.0
+**Labels**: epic, release
+**Status**: closed
+**Description**: Initial release — cases, pluggable adapters (DNS, breach-db), Markdown reports, mandatory audit log, keyring key storage, git workflow, local/internet test split, v0.1.0 tag.
+**Acceptance criteria**: all met — ✅
+
+---
+
+## Epic 1 — Broaden collection
+
+### #1 — RDAP/WHOIS adapter
+**Labels**: epic, collection
+**Status**: open
+**Description**: Domain/IP ownership lookup via RDAP (free, read-only).
+**Acceptance criteria**:
+- [ ] Adapter subclasses `BaseAdapter`, registered in `ADAPTERS`
+- [ ] Ethics opt-in (`[ethics.sources] rdap = true`)
+- [ ] Local tests via `httpx.MockTransport`
+- [ ] Internet-marked live test
+
+### #2 — Certificate-transparency subdomain enumeration
+**Labels**: epic, collection
+**Status**: open
+**Description**: Enumerate subdomains from CT logs (free, read-only).
+**Acceptance criteria**:
+- [ ] Adapter registered; ethics opt-in
+- [ ] Local + internet tests
+- [ ] Evidence shape documented in README
+
+### #3 — ASN/geo lookup
+**Labels**: epic, collection
+**Status**: open
+**Description**: ASN/geo for an IP via a free public API.
+**Acceptance criteria**: adapter registered; ethics opt-in; local + internet tests
+
+### #4 — Threat-intel feeds (URLhaus, AlienVault OTX)
+**Labels**: epic, collection
+**Status**: open
+**Description**: Free, read-only threat-intel lookups (URLhaus, OTX).
+**Acceptance criteria**: adapter registered; ethics opt-in; local + internet tests
+
+### #5 — GitHub/code-search adapter
+**Labels**: epic, collection
+**Status**: open
+**Description**: Public repo/code search at low volume, no auth.
+**Acceptance criteria**: adapter registered; ethics opt-in; local + internet tests
+
+## Epic 2 — Enrichment & analysis
+
+### #6 — Entity extraction from free text
+**Labels**: epic, analysis
+**Status**: open
+**Description**: Extract emails, domains, URLs, IPs from notes/evidence text.
+**Acceptance criteria**: `osint extract` command; unit tests with golden fixtures
+
+### #7 — Normalization/dedup of evidence
+**Labels**: epic, analysis
+**Status**: open
+**Description**: Same entity across sources → one entity with provenance.
+**Acceptance criteria**: normalization rules documented; dedup tested
+
+### #8 — Confidence/provenance scoring
+**Labels**: epic, analysis
+**Status**: open
+**Description**: Score each finding by source trust + consistency.
+**Acceptance criteria**: scoring rules documented; tests
+
+### #9 — Timeline view
+**Labels**: epic, analysis
+**Status**: open
+**Description**: Chronological evidence view per case.
+**Acceptance criteria**: `osint case timeline <id>`; derived from evidence (not stored)
+
+### #10 — Graph export (JSON/DOT)
+**Labels**: epic, analysis
+**Status**: open
+**Description**: Entities → evidence → sources graph export.
+**Acceptance criteria**: JSON and DOT output; tests
+
+## Epic 3 — Case UX & storage
+
+### #11 — Case search/filter
+**Labels**: epic, ux
+**Status**: open
+**Description**: `osint case search --tag`, `--target`.
+**Acceptance criteria**: filter flags; tests
+
+### #12 — Notes/annotations per case
+**Labels**: epic, ux
+**Status**: open
+**Description**: Free-text notes per case, schema-validated.
+**Acceptance criteria**: notes in schema (breaking change → document); tests
+
+### #13 — Tags, status
+**Labels**: epic, ux
+**Status**: open
+**Description**: Tags + open/closed/archived status.
+**Acceptance criteria**: schema extension documented; tests
+
+### #14 — Raw evidence attachments
+**Labels**: epic, ux
+**Status**: open
+**Description**: Content-addressed raw evidence files in the cases repo.
+**Acceptance criteria**: attach/list commands; tests
+
+### #15 — Case export/import
+**Labels**: epic, ux
+**Status**: open
+**Description**: Portable bundle (JSON + evidence zip).
+**Acceptance criteria**: round-trip export/import; tests
+
+## Epic 4 — Reporting & output
+
+### #16 — HTML and PDF reports
+**Labels**: epic, reporting
+**Status**: open
+**Description**: Jinja2 → HTML; PDF via weasyprint/wkhtmltopdf.
+**Acceptance criteria**: `--format html|pdf`; tests
+
+### #17 — CSV export
+**Labels**: epic, reporting
+**Status**: open
+**Description**: CSV export of entities/evidence.
+**Acceptance criteria**: `--format csv`; tests
+
+### #18 — Custom report templates
+**Labels**: epic, reporting
+**Status**: open
+**Description**: User-configurable report templates.
+**Acceptance criteria**: template path config; tests
+
+### #19 — Evidence bundle
+**Labels**: epic, reporting
+**Status**: open
+**Description**: Zip of report + raw evidence + audit trail.
+**Acceptance criteria**: bundle command; tests
+
+## Epic 5 — Automation & watchlists
+
+### #20 — Watchlists
+**Labels**: epic, automation
+**Status**: open
+**Description**: `osint watch --domain acme.com --alert breach-db` → re-check + notify.
+**Acceptance criteria**: watch config; tests (mocked)
+
+### #21 — Batch lookup
+**Labels**: epic, automation
+**Status**: open
+**Description**: `osint lookup --file targets.txt`.
+**Acceptance criteria**: file input; tests
+
+### #22 — Config-driven pipelines
+**Labels**: epic, automation
+**Status**: open
+**Description**: lookup → enrich → report in one command.
+**Acceptance criteria**: pipeline config; tests
+
+### #23 — Scheduled runs
+**Labels**: epic, automation
+**Status**: open
+**Description**: cron/systemd scheduling — tool stays simple.
+**Acceptance criteria**: docs; no tool-side scheduler
+
+## Epic 6 — Team hardening
+
+### #24 — Case ownership/assignment
+**Labels**: epic, team
+**Status**: open
+**Description**: Owner/assignment in the schema.
+**Acceptance criteria**: schema extension documented; tests
+
+### #25 — `--mine` / `--unassigned` filters
+**Labels**: epic, team
+**Status**: open
+**Description**: Case list filters.
+**Acceptance criteria**: flags; tests
+
+### #26 — Merge-conflict-aware workflow
+**Labels**: epic, team
+**Status**: open
+**Description**: Case locking or clearer conflict docs.
+**Acceptance criteria**: docs; tests or lock behavior
+
+### #27 — Audit log retention + export
+**Labels**: epic, team, compliance
+**Status**: open
+**Description**: Retention policy + `osint audit export`.
+**Acceptance criteria**: export command; tests
+
+### #28 — PII handling + retention policy docs
+**Labels**: epic, team, compliance
+**Status**: open
+**Description**: Document PII handling and retention.
+**Acceptance criteria**: docs
+
+## Epic 7 — Quality & distribution
+
+### #29 — CI test matrix + lint + mypy
+**Labels**: epic, quality
+**Status**: open
+**Description**: GitHub Actions: local + internet-marked tests, ruff, mypy.
+**Acceptance criteria**: CI green; config files
+
+### #30 — Shell completions
+**Labels**: epic, quality
+**Status**: open
+**Description**: `osint --install-completion`.
+**Acceptance criteria**: works for bash/zsh; docs
+
+### #31 — Man page / richer help
+**Labels**: epic, quality
+**Status**: open
+**Description**: Man page or richer `--help`.
+**Acceptance criteria**: docs
+
+### #32 — PyPI publishing
+**Labels**: epic, release
+**Status**: open
+**Description**: Versioned releases + PyPI.
+**Acceptance criteria**: publish workflow; docs
+
+### #33 — `osint doctor`
+**Labels**: epic, quality
+**Status**: open
+**Description**: Environment/config sanity check.
+**Acceptance criteria**: command; tests
+
+## Epic 8 — Local LLM interface
+
+### #34 — LLM as registered adapter
+**Labels**: epic, llm
+**Status**: open
+**Description**: LLM as a `BaseAdapter` — ethics-gated, audited.
+**Acceptance criteria**: adapter registered; ethics opt-in; audited
+
+### #35 — Local model via Ollama/MLX
+**Labels**: epic, llm
+**Status**: open
+**Description**: No case data leaves the machine.
+**Acceptance criteria**: docs; config
+
+### #36 — `osint ask` / `summarize` / `extract`
+**Labels**: epic, llm
+**Status**: open
+**Description**: Read-only analysis commands.
+**Acceptance criteria**: commands; tests (mocked model)
+
+### #37 — PII discipline
+**Labels**: epic, llm, compliance
+**Status**: open
+**Description**: Local-only by default; hosted API only when explicitly configured.
+**Acceptance criteria**: config + docs
+
+## Epic 9 — LoRA training pipeline (later)
+
+### #38 — Dataset prep from verified cases
+**Labels**: epic, llm, training
+**Status**: open
+**Description**: First-party data, consent/PII rules.
+**Acceptance criteria**: prep script; docs
+
+### #39 — MLX training (out of runtime)
+**Labels**: epic, llm, training
+**Status**: open
+**Description**: Apple Silicon training in `train/`.
+**Acceptance criteria**: train/ layout; docs
+
+### #40 — Holdout evaluation
+**Labels**: epic, llm, training
+**Status**: open
+**Description**: Verified-case holdout set.
+**Acceptance criteria**: eval script; docs
+
+### #41 — Detection-only decoys
+**Labels**: epic, llm, training, compliance
+**Status**: open
+**Description**: Classify synthetic/fabricated records. **Open question: confirm decoy definition first — generation is out of scope.**
+**Acceptance criteria**: definition confirmed; tests
+
+---
+
+## Open questions
+
+- How many Epic 1 adapters before enrichment starts? (cap at 3–4)
+- Where does the graph/timeline live? (derived from evidence vs. inside case JSON — propose: derived)
+- What does "decoys" mean for Epic 9? (detection/classification vs. generation — generation is out of scope)
