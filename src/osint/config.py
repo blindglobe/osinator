@@ -92,5 +92,6 @@ enabled = true
 # Per-source opt-in. A source runs only if enabled AND listed true here.
 [ethics.sources]
 dns = true
+# rdap = true
 # breach-db = true   # opt in after `osint config set-key hibp`
 """

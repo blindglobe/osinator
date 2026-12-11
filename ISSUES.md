@@ -4,7 +4,7 @@ Mirror of `TODO.md` — **keep in sync**. Every issue here must exist in TODO.md
 and vice versa; status changes must propagate both ways. See AGENTS.md →
 "Backlog sync".
 
-**Last synced**: 2026-12-11
+**Last synced**: 2026-12-12
 
 ---
 
@@ -22,13 +22,13 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #1 — RDAP/WHOIS adapter
 **Labels**: epic, collection
-**Status**: open
+**Status**: closed
 **Description**: Domain/IP ownership lookup via RDAP (free, read-only).
 **Acceptance criteria**:
-- [ ] Adapter subclasses `BaseAdapter`, registered in `ADAPTERS`
-- [ ] Ethics opt-in (`[ethics.sources] rdap = true`)
-- [ ] Local tests via `httpx.MockTransport`
-- [ ] Internet-marked live test
+- [x] Adapter subclasses `BaseAdapter`, registered in `ADAPTERS`
+- [x] Ethics opt-in (`[ethics.sources] rdap = true`)
+- [x] Local tests via `httpx.MockTransport`
+- [x] Internet-marked live test
 
 ### #2 — Certificate-transparency subdomain enumeration
 **Labels**: epic, collection

@@ -5,6 +5,8 @@ and skipped by default (run with `uv run pytest -m internet`).
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -144,3 +146,79 @@ def test_breach_db_live(tmp_path, monkeypatch):
     adapter = adapters.get_adapter("breach-db", cfg)
     result = adapter.run("nonexistent-account-should-not-exist-12345@example.com")
     assert result["breached"] is False
+
+
+SAMPLE_RDAP_DOMAIN = {
+    "ldhName": "EXAMPLE.COM",
+    "status": ["clientDeleteProhibited", "clientTransferProhibited"],
+    "nameservers": [{"ldhName": "NS1.EXAMPLE.COM"}, {"ldhName": "NS2.EXAMPLE.COM"}],
+    "entities": [
+        {
+            "handle": "1234567",
+            "roles": ["registrar"],
+            "vcardArray": ["vcard", [["fn", "Test Registrar LLC"], ["org", "Test Registrar LLC"]]],
+        }
+    ],
+    "events": [{"eventAction": "registration", "eventDate": "2026-01-01T00:00:00Z"}],
+}
+
+SAMPLE_RDAP_IP = {
+    "objectClassName": "ip network",
+    "startAddress": "8.8.8.0",
+    "endAddress": "8.8.8.255",
+    "country": "US",
+    "name": "GOOGLE",
+    "entities": [],
+    "events": [],
+}
+
+
+def test_rdap_domain_parsing(tmp_path):
+    cfg = _config(tmp_path, sources={"rdap": True})
+    adapter = adapters.get_adapter("rdap", cfg)
+
+    def handler(request):
+        assert "/domain/example.com" in str(request.url)
+        return httpx.Response(200, json=SAMPLE_RDAP_DOMAIN)
+
+    adapter.client = _mock_client(handler)
+    result = adapter.run("example.com")
+    assert result["type"] == "domain"
+    assert result["name"] == "EXAMPLE.COM"
+    assert result["status"] == ["clientDeleteProhibited", "clientTransferProhibited"]
+    assert result["nameservers"] == ["NS1.EXAMPLE.COM", "NS2.EXAMPLE.COM"]
+    assert result["entities"][0]["roles"] == ["registrar"]
+    assert result["entities"][0]["name"] == "Test Registrar LLC"
+    assert result["events"] == [{"action": "registration", "date": "2026-01-01T00:00:00Z"}]
+
+
+def test_rdap_ip_parsing(tmp_path):
+    cfg = _config(tmp_path, sources={"rdap": True})
+    adapter = adapters.get_adapter("rdap", cfg)
+
+    def handler(request):
+        assert "/ip/8.8.8.8" in str(request.url)
+        return httpx.Response(200, json=SAMPLE_RDAP_IP)
+
+    adapter.client = _mock_client(handler)
+    result = adapter.run("8.8.8.8")
+    assert result["type"] == "ip"
+    assert result["startAddress"] == "8.8.8.0"
+    assert result["endAddress"] == "8.8.8.255"
+    assert result["country"] == "US"
+
+
+@pytest.mark.internet
+def test_rdap_live_domain():
+    from osint.config import Config, Ethics
+
+    cfg = Config(
+        path=Path("/tmp/x"),
+        cases_repo=None,
+        audit_log=Path("/tmp/x-audit.jsonl"),
+        ethics=Ethics(enabled=False),
+    )
+    adapter = adapters.get_adapter("rdap", cfg)
+    result = adapter.run("example.com")
+    assert result["type"] == "domain"
+    assert result["name"]

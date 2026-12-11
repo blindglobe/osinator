@@ -21,11 +21,14 @@ class EthicsViolation(RuntimeError):
 class BaseAdapter:
     name: str = "base"
     category: str = "generic"
+    follow_redirects: bool = False
 
     def __init__(self, config: Config, client: httpx.Client | None = None):
         self.config = config
         self.client = client or httpx.Client(
-            timeout=30, headers={"User-Agent": "osint/0.1 (single-person OSINT CLI)"}
+            timeout=30,
+            follow_redirects=self.follow_redirects,
+            headers={"User-Agent": "osint/0.1 (single-person OSINT CLI)"},
         )
 
     def check_ethics(self) -> None:

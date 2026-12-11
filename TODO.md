@@ -5,7 +5,7 @@ Status legend: `⬜` not started · `🟡` in progress · `✅` done
 Keep this file and `ISSUES.md` in sync — every item added, changed, or
 completed in one must be reflected in the other. See AGENTS.md → "Backlog sync".
 
-**Last synced**: 2026-12-11
+**Last synced**: 2026-12-12
 
 ---
 
@@ -22,7 +22,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 1 — Broaden collection
 
-- ⬜ RDAP/WHOIS adapter (domain/IP ownership)
+- ✅ RDAP/WHOIS adapter (domain/IP ownership)
 - ⬜ Certificate-transparency subdomain enumeration
 - ⬜ ASN/geo lookup
 - ⬜ Threat-intel feeds (URLhaus, AlienVault OTX — free, read-only)

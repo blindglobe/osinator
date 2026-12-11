@@ -73,6 +73,17 @@ osint config unset-key hibp        # delete from the keyring
 The config may also name an env var per key — `[api_keys] hibp = "HIBP_API_KEY"`
 — which takes precedence over the keyring.
 
+### RDAP adapter
+
+`rdap` looks up domain/IP ownership via RDAP (free, read-only; the modern
+replacement for WHOIS). Domains and IPs are detected automatically.
+
+```bash
+# edit config: [ethics.sources] rdap = true
+osint lookup --source rdap --query example.com --case <case-id>
+osint lookup --source rdap --query 8.8.8.8 --case <case-id>
+```
+
 ### Breach database adapter
 
 `breach-db` checks an account against HaveIBeenPwned's breached-account API.
