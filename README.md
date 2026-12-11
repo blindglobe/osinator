@@ -246,6 +246,33 @@ osinator repo push                    # commit local changes and push
 osinator repo push --message "add evidence"
 ```
 
+## Entity extraction
+
+`osinator extract` pulls emails, domains, URLs, and IPs out of free text —
+local, no network (unless `--file` points at an `http(s)://` URL).
+
+```bash
+osinator extract "Contact alice@acme.example.com at https://acme.example.com/login"
+osinator extract --file notes.txt
+osinator extract --file file:///path/to/notes.txt
+osinator extract --file https://example.com/page      # fetches (audited)
+osinator extract --file notes.txt --json              # machine-readable
+```
+
+- `--file` accepts a plain path, a `file://` URL, or an `http(s)://` URL.
+  Use this for a file collected earlier (e.g. downloaded via curl/wget) or a
+  source from outside the public internet — plain paths and `file://` URLs
+  are local reads, no audit entry.
+- `http(s)://` fetches are logged to the audit log (`query` / `query-ok` /
+  `query-error`), same discipline as adapters. They are **not** ethics-gated —
+  the ethics gate applies to adapter sources, not to analysis.
+- The extractor is a regex heuristic: results are candidates for human review,
+  not ground truth. Domains are extracted from the full text (including
+  domains inside emails and URLs); a filename like `report.pdf` can match as a
+  "domain"; a URL containing a nested URL is matched as a single URL.
+- Emails are lowercased and deduplicated; domains are lowercased and
+  deduplicated; IPs are validated (IPv4 and IPv6); every category is sorted.
+
 ## Audit log
 
 Every outbound query is logged to a local-only JSONL file — mandatory, never
@@ -361,6 +388,7 @@ src/osinator/
 ├── keys.py             # API key storage (OS keyring)
 ├── repo.py             # git status/pull/push for the shared cases repo
 ├── audit.py            # mandatory JSONL audit log
+├── extract.py          # entity extraction from free text (emails, domains, URLs, IPs)
 ├── case.py             # case model, JSON storage, schema validation
 ├── report.py           # Jinja2 → Markdown
 ├── adapters/

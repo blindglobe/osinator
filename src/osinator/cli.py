@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import adapters, case as case_mod, config as config_mod, keys, repo as repo_mod, report as report_mod
+from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, keys, repo as repo_mod, report as report_mod
 
 app = typer.Typer(help="Single-person CLI for OSINT investigations.", no_args_is_help=True)
 console = Console()
@@ -214,6 +214,40 @@ def lookup(
         console.print(f"[green]Evidence attached to case[/green] {case_id}")
 
     console.print(json.dumps(result, indent=2))
+
+
+@app.command("extract")
+def extract(
+    text: Optional[str] = typer.Argument(None, help="Free text to extract entities from"),
+    file: Optional[str] = typer.Option(
+        None,
+        "--file",
+        "-f",
+        help="Read text from a file (plain path, file:// URL, or http(s):// URL)",
+    ),
+    json_output: bool = typer.Option(False, "--json", help="Print machine-readable JSON"),
+):
+    """Extract emails, domains, URLs, and IPs from free text."""
+    cfg = config_mod.load()
+    if file:
+        try:
+            text = extract_mod.read_source(file, audit_log=cfg.audit_log)
+        except Exception as exc:
+            console.print(f"[red]Could not read source:[/red] {exc}")
+            raise typer.Exit(1)
+    elif text is None:
+        console.print("[red]Provide TEXT or --file.[/red]")
+        raise typer.Exit(2)
+
+    result = extract_mod.extract_entities(text)
+    if json_output:
+        console.print(json.dumps(result, indent=2))
+        return
+    for key in ("emails", "domains", "urls", "ips"):
+        items = result[key]
+        console.print(f"[bold]{key}[/bold] ({len(items)})")
+        for item in items:
+            console.print(f"  {item}")
 
 
 if __name__ == "__main__":

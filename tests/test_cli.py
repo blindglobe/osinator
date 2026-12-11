@@ -85,3 +85,59 @@ def test_repo_status_clean(tmp_path):
     result = runner.invoke(app, ["repo", "status"], env=env)
     assert result.exit_code == 0
     assert "clean" in result.output
+
+
+def test_extract_with_text_argument(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(
+        app, ["extract", "Contact alice@acme.example.com at https://acme.example.com/login"], env=env
+    )
+    assert result.exit_code == 0
+    assert "alice@acme.example.com" in result.output
+    assert "acme.example.com" in result.output
+
+
+def test_extract_with_file_and_json(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    notes = tmp_path / "notes.txt"
+    notes.write_text("IP 203.0.113.10")
+    result = runner.invoke(
+        app, ["extract", "--file", str(notes), "--json"], env=env
+    )
+    assert result.exit_code == 0
+    import json
+
+    data = json.loads(result.output)
+    assert data["ips"] == ["203.0.113.10"]
+
+
+def test_extract_file_url_fetches(tmp_path, monkeypatch):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    monkeypatch.setattr(
+        "osinator.extract.fetch_url",
+        lambda url, **kwargs: "Contact bob@other.test.net",
+    )
+    result = runner.invoke(
+        app, ["extract", "--file", "https://example.com/page"], env=env
+    )
+    assert result.exit_code == 0
+    assert "bob@other.test.net" in result.output
+
+
+def test_extract_no_source_exits_2(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["extract"], env=env)
+    assert result.exit_code == 2
+
+
+def test_extract_missing_file_exits_1(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(
+        app, ["extract", "--file", str(tmp_path / "nope.txt")], env=env
+    )
+    assert result.exit_code == 1

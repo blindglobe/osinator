@@ -19,6 +19,7 @@ uv run osinator config show
 uv run osinator case list
 uv run osinator case new --title "..." --target "..."
 uv run osinator lookup --source dns --query example.com --case <id>
+uv run osinator extract --file notes.txt
 uv run osinator case report <id>
 uv run osinator repo status
 uv run osinator repo pull

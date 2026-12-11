@@ -14,9 +14,10 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - **Shipped**: v0.1.2 (tagged `v0.1.2`) — cases, adapters (passive DNS, RDAP,
   subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), Markdown reports,
   audit log, keyring key storage, git workflow
-- **Tests**: 46 local + 8 internet-marked (local tests are the gate)
-- **In progress**: Epic 1 — Broaden collection (5 of 5 done — next: Epic 2 enrichment)
-- **Next step**: Epic 2 — entity extraction from free text (first enrichment item)
+- **Done since v0.1.2** (unreleased): entity extraction (`osinator extract`)
+- **Tests**: 64 local + 8 internet-marked (local tests are the gate)
+- **In progress**: Epic 2 — Enrichment & analysis (1 of 5 done)
+- **Next step**: Epic 2 — #7 normalization/dedup of evidence
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -43,7 +44,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 2 — Enrichment & analysis
 
-- ⬜ Entity extraction from free text (emails, domains, URLs, IPs)
+- ✅ Entity extraction from free text (emails, domains, URLs, IPs)
 - ⬜ Normalization/dedup of evidence (same entity across sources → one entity with provenance)
 - ⬜ Confidence/provenance scoring per finding
 - ⬜ Timeline view of a case (chronological evidence)

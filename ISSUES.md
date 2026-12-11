@@ -74,9 +74,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #6 — Entity extraction from free text
 **Labels**: epic, analysis
-**Status**: open
+**Status**: closed
 **Description**: Extract emails, domains, URLs, IPs from notes/evidence text.
-**Acceptance criteria**: `osinator extract` command; unit tests with golden fixtures
+**Acceptance criteria**:
+- [x] `osinator extract` command (plain path, file:// URL, http(s):// URL)
+- [x] Unit tests with golden fixtures
 
 ### #7 — Normalization/dedup of evidence
 **Labels**: epic, analysis
@@ -309,9 +311,10 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 - Shipped: v0.1.2 (tagged `v0.1.2`) — cases, adapters (DNS, RDAP, subdomain
   enumeration, ASN/geo, URLhaus, OTX, GitHub), Markdown reports, audit log,
   keyring storage, git workflow
-- Tests: 46 local + 8 internet-marked (local tests are the gate)
-- In progress: Epic 1 — 5 of 5 done; next: Epic 2 enrichment
-- Next step: Epic 2 — entity extraction from free text (#6)
+- Done since v0.1.2 (unreleased): entity extraction (`osinator extract`)
+- Tests: 64 local + 8 internet-marked (local tests are the gate)
+- In progress: Epic 2 — Enrichment & analysis (1 of 5 done)
+- Next step: Epic 2 — #7 normalization/dedup of evidence
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

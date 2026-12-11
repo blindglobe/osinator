@@ -1,0 +1,22 @@
+{
+  "emails": [
+    "alice@acme.example.com",
+    "bob@other.test.net"
+  ],
+  "domains": [
+    "acme.example.com",
+    "other.test.net",
+    "pixel.gif",
+    "tracker.example.net",
+    "www.acme.example.com"
+  ],
+  "urls": [
+    "https://acme.example.com/login",
+    "https://tracker.example.net/pixel.gif"
+  ],
+  "ips": [
+    "198.51.100.5",
+    "2001:db8::1",
+    "203.0.113.10"
+  ]
+}

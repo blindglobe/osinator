@@ -1,0 +1,7 @@
+Investigation notes for the acme-corp campaign.
+Analyst: alice@acme.example.com, bob@other.test.net
+Domains seen: acme.example.com and www.acme.example.com
+Payload URL: https://acme.example.com/login
+Tracker URL: https://tracker.example.net/pixel.gif
+IPs: 203.0.113.10, 198.51.100.5
+IPv6: 2001:db8::1
