@@ -129,6 +129,46 @@ osinator repo push                    # commit local changes and push
 osinator repo push --message "add evidence"
 ```
 
+## Audit log
+
+Every outbound query is logged to a local-only JSONL file — mandatory, never
+disableable, only relocatable. It is never written to the shared cases repo.
+
+**Where**: `$XDG_STATE_HOME/osinator/audit.jsonl` (falling back to
+`~/.local/state/osinator/audit.jsonl` when `XDG_STATE_HOME` is unset). Override
+with `audit_log` in the config file:
+
+```toml
+audit_log = "/path/to/audit.jsonl"
+```
+
+`osinator config show` prints the effective path.
+
+**Format** — one JSON object per line, UTC ISO-8601 timestamp:
+
+```json
+{"ts": "2026-12-11T08:16:05+00:00", "action": "query", "source": "dns", "query": "example.com", "detail": "case=abc123"}
+```
+
+- `action` — `query` (before the request fires), `query-ok` (after success), or
+  `query-error` (after failure; `detail` holds the error message).
+- `source` — adapter name (`dns`, `rdap`, `subdomains`, `breach-db`, ...).
+- `query` — the raw query string as passed to the adapter.
+- `detail` — `case=<id>` when the lookup ran against a case, else empty; on
+  error, the exception message.
+
+**Reading** — it's plain JSONL; any JSON-aware tool works. With `jq`:
+
+```bash
+tail -f ~/.local/state/osinator/audit.jsonl                 # live tail
+jq -c 'select(.source == "subdomains")' ~/.local/state/osinator/audit.jsonl   # one source
+jq -c 'select(.action == "query-error")' ~/.local/state/osinator/audit.jsonl  # failures
+```
+
+There is no `osinator audit` command yet — the log is read directly (or via
+`jq`). If you need compliance reporting, that's a planned feature (see
+TODO.md, Epic 6 — audit retention + `osinator audit export`).
+
 ## Adding an adapter
 
 1. Create `src/osinator/adapters/my_source.py`:
@@ -163,7 +203,8 @@ The base class enforces the ethics gate and writes the audit entry before
 - The gate is enforced in `BaseAdapter.run()`, not per-command, so no code
   path can bypass it.
 - Audit log is **mandatory**: one JSONL entry per query (`query`,
-  `query-ok`, or `query-error`). Location is configurable, disabling is not.
+  `query-ok`, or `query-error`). Location is configurable, disabling is not —
+  see [Audit log](#audit-log) for the path and format.
 - API keys are never stored in the repo — they live in the OS keyring, or in
   an env var named in the config (`[api_keys] name = "MY_API_KEY"`). The
   config never holds a key value.
