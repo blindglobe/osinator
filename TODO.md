@@ -15,10 +15,14 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   HIBP breach-db), Markdown reports, audit log, keyring key storage, git
   workflow, tests (36 local + 3 internet-marked)
 - **Done since v0.1.0**: RDAP/WHOIS adapter (`bdd31c4`), rename
-  osint → osinator (`2e0f72f`)
-- **In progress**: Epic 1 — Broaden collection (1 of 5 done)
-- **Next step**: Epic 1 — #2 certificate-transparency subdomain enumeration
+  osint → osinator (`2e0f72f`), certificate-transparency subdomain
+  enumeration
+- **In progress**: Epic 1 — Broaden collection (2 of 5 done)
+- **Next step**: Epic 1 — #3 ASN/geo lookup
   (cap at 3–4 adapters before enrichment starts)
+- **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
+  internet-marked subdomain test is unreliable and must be deselected by
+  default; local tests are the gate.
 
 ## Done (v0.1.0)
 
@@ -35,7 +39,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 ## Epic 1 — Broaden collection
 
 - ✅ RDAP/WHOIS adapter (domain/IP ownership)
-- ⬜ Certificate-transparency subdomain enumeration
+- ✅ Certificate-transparency subdomain enumeration
 - ⬜ ASN/geo lookup
 - ⬜ Threat-intel feeds (URLhaus, AlienVault OTX — free, read-only)
 - ⬜ GitHub/code-search adapter (public repos, no auth needed at low volume)

@@ -38,12 +38,12 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #2 — Certificate-transparency subdomain enumeration
 **Labels**: epic, collection
-**Status**: open
+**Status**: closed
 **Description**: Enumerate subdomains from CT logs (free, read-only).
 **Acceptance criteria**:
-- [ ] Adapter registered; ethics opt-in
-- [ ] Local + internet tests
-- [ ] Evidence shape documented in README
+- [x] Adapter registered; ethics opt-in
+- [x] Local + internet tests
+- [x] Evidence shape documented in README
 
 ### #3 — ASN/geo lookup
 **Labels**: epic, collection
@@ -301,9 +301,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 - Shipped: v0.1.0 (`3e8e3d1`) — cases, adapters (DNS, RDAP, breach-db), Markdown
   reports, audit log, keyring storage, git workflow, tests
-- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`)
-- In progress: Epic 1 — 1 of 5 done
-- Next step: #2 certificate-transparency subdomain enumeration
+- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`), certificate-transparency subdomain enumeration
+- In progress: Epic 1 — 2 of 5 done
+- Next step: #3 ASN/geo lookup
+- Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
+  internet-marked subdomain test is unreliable; local tests are the gate.
 
 ## Open questions
 

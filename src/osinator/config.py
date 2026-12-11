@@ -93,5 +93,6 @@ enabled = true
 [ethics.sources]
 dns = true
 # rdap = true
+# subdomains = true
 # breach-db = true   # opt in after `osinator config set-key hibp`
 """

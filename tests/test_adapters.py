@@ -222,3 +222,51 @@ def test_rdap_live_domain():
     result = adapter.run("example.com")
     assert result["type"] == "domain"
     assert result["name"]
+
+
+SAMPLE_CT_RESPONSE = [
+    {"name_value": "*.example.com\nwww.example.com"},
+    {"name_value": "mail.example.com"},
+    {"name_value": "other.example.org\nnot.example.com"},
+    {"name_value": "EXAMPLE.COM"},
+    {"name_value": "www.example.com"},  # duplicate
+]
+
+
+def test_subdomains_parsing(tmp_path):
+    cfg = _config(tmp_path, sources={"subdomains": True})
+    adapter = adapters.get_adapter("subdomains", cfg)
+
+    def handler(request):
+        assert "crt.sh" in str(request.url)
+        assert request.url.params["q"] == "%.example.com"
+        return httpx.Response(200, json=SAMPLE_CT_RESPONSE)
+
+    adapter.client = _mock_client(handler)
+    result = adapter.run("example.com")
+    assert result["type"] == "domain"
+    assert result["query"] == "example.com"
+    assert result["subdomains"] == [
+        "*.example.com",
+        "example.com",
+        "mail.example.com",
+        "not.example.com",
+        "www.example.com",
+    ]
+    assert result["count"] == len(result["subdomains"])
+
+
+@pytest.mark.internet
+def test_subdomains_live():
+    from osinator.config import Config, Ethics
+
+    cfg = Config(
+        path=Path("/tmp/x"),
+        cases_repo=None,
+        audit_log=Path("/tmp/x-audit.jsonl"),
+        ethics=Ethics(enabled=False),
+    )
+    adapter = adapters.get_adapter("subdomains", cfg)
+    result = adapter.run("example.com")
+    assert result["type"] == "domain"
+    assert isinstance(result["subdomains"], list)

@@ -46,7 +46,7 @@ enabled = true
 dns = true                 # opt in per source
 ```
 
-Then `git init` the cases repo, add `.gitignore` for nothing sensitive, and
+Then `git init` the cases repo, add `.gitignore` entries for anything sensitive, and
 `git remote add origin <your-shared-repo>`.
 
 ## Usage
@@ -82,6 +82,29 @@ replacement for WHOIS). Domains and IPs are detected automatically.
 # edit config: [ethics.sources] rdap = true
 osinator lookup --source rdap --query example.com --case <case-id>
 osinator lookup --source rdap --query 8.8.8.8 --case <case-id>
+```
+
+### Subdomain enumeration adapter
+
+`subdomains` enumerates subdomains from certificate-transparency logs via
+crt.sh (free, read-only; no API key). Domains are matched case-insensitively,
+wildcards included (`*.example.com`), deduplicated and sorted. Note crt.sh can
+be slow — this adapter uses a 60s timeout.
+
+```bash
+# edit config: [ethics.sources] subdomains = true
+osinator lookup --source subdomains --query example.com --case <case-id>
+```
+
+Evidence shape:
+
+```json
+{
+  "query": "example.com",
+  "type": "domain",
+  "subdomains": ["*.example.com", "example.com", "mail.example.com", "www.example.com"],
+  "count": 4
+}
 ```
 
 ### Breach database adapter
@@ -185,7 +208,9 @@ src/osinator/
 ├── adapters/
 │   ├── base.py         # BaseAdapter: ethics gate + audit + run()
 │   ├── example_dns.py  # example: passive DNS-over-HTTPS
+│   ├── rdap.py         # domain/IP ownership via RDAP
 │   ├── breach_db.py    # breached-account check (HIBP)
+│   ├── subdomains.py   # subdomain enumeration via CT logs (crt.sh)
 │   └── __init__.py     # registry
 └── schema/
     └── case.schema.json

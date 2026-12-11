@@ -7,9 +7,10 @@ from .base import BaseAdapter, EthicsViolation
 from .breach_db import BreachDbAdapter
 from .example_dns import DnsAdapter
 from .rdap import RdapAdapter
+from .subdomains import SubdomainAdapter
 
 ADAPTERS: dict[str, type[BaseAdapter]] = {
-    a.name: a for a in (DnsAdapter, BreachDbAdapter, RdapAdapter)
+    a.name: a for a in (DnsAdapter, BreachDbAdapter, RdapAdapter, SubdomainAdapter)
 }
 
 
