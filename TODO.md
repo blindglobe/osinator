@@ -103,6 +103,14 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - ⬜ Holdout evaluation (verified-case holdout set)
 - ⬜ Detection-only decoys — false positives and false negatives for training (usage still to be defined)
 
+## Epic 10 — Integrity & confidentiality (future)
+
+- ⬜ Sign case records on save; verify on load (sidecar `.sig`, no schema change)
+- ⬜ Sign audit log entries (tamper-evidence)
+- ⬜ Encrypt audit log (optional, opt-in)
+- ⬜ Encrypt case records (optional, opt-in, team-phase — GPG or age)
+- ⬜ Key management docs (GPG home/keyring, team distribution)
+
 ## Open questions
 
 - [x] How many Epic 1 adapters before enrichment starts? — resolved: Epic 1 done with 5 (past the 3–4 cap)

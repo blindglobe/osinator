@@ -306,6 +306,38 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ---
 
+## Epic 10 — Integrity & confidentiality (future)
+
+### #43 — Sign case records on save; verify on load
+**Labels**: epic, integrity
+**Status**: open
+**Description**: Sign case files on save (sidecar `.sig`, no schema change); verify signatures on load.
+**Acceptance criteria**: sign on save; verify on load; sidecar format documented; tests
+
+### #44 — Sign audit log entries
+**Labels**: epic, integrity
+**Status**: open
+**Description**: Sign audit log entries (or a periodic digest) for tamper-evidence — pairs with Epic 6 retention/export.
+**Acceptance criteria**: signatures on entries; verification tooling; tests
+
+### #45 — Encrypt audit log (optional)
+**Labels**: epic, integrity
+**Status**: open
+**Description**: Optional, opt-in encryption of the audit log (local-only) — protects queries/targets at rest.
+**Acceptance criteria**: opt-in config; GPG or age; docs; tests
+
+### #46 — Encrypt case records (optional, team-phase)
+**Labels**: epic, integrity
+**Status**: open
+**Description**: Optional, opt-in encryption of case files (GPG or age) — team-phase; key distribution is the hard part.
+**Acceptance criteria**: opt-in config; envelope format documented; team key distribution docs; tests
+
+### #47 — Key management docs
+**Labels**: epic, integrity, docs
+**Status**: open
+**Description**: Document GPG/age key management — home dir, OS keyring integration, team key distribution.
+**Acceptance criteria**: docs; key-management commands or examples; tests
+
 ## Current status
 
 - Shipped: v0.1.2 (tagged `v0.1.2`) — cases, adapters (DNS, RDAP, subdomain
