@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, keys, repo as repo_mod, report as report_mod
+from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, keys, normalize as normalize_mod, repo as repo_mod, report as report_mod
 
 app = typer.Typer(help="Single-person CLI for OSINT investigations.", no_args_is_help=True)
 console = Console()
@@ -141,6 +141,36 @@ def case_report(case_id: str, out: Optional[Path] = typer.Option(None, "--out", 
         console.print(f"[green]Wrote[/green] {out}")
     else:
         console.print(md)
+
+
+@case_app.command("entities")
+def case_entities(
+    case_id: str,
+    json_output: bool = typer.Option(False, "--json", help="Print machine-readable JSON"),
+):
+    """Normalize and dedup entities across a case's evidence (with provenance)."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    entities = normalize_mod.entities_for_case(case)
+    if json_output:
+        console.print(json.dumps(entities, indent=2))
+        return
+    if not entities:
+        console.print("[yellow]No entities found in evidence.[/yellow]")
+        return
+    t = Table(title=f"Entities — case {case_id}")
+    t.add_column("type")
+    t.add_column("value")
+    t.add_column("variants", justify="right")
+    t.add_column("sources")
+    for e in entities:
+        sources = sorted({p["source"] for p in e["provenance"]})
+        t.add_row(e["type"], e["value"], str(len(e["variants"])), ", ".join(sources))
+    console.print(t)
+    for e in entities:
+        console.print(f"[bold]{e['type']}: {e['value']}[/bold]")
+        for p in e["provenance"]:
+            console.print(f"  <- {p['source']} (query: {p['query']}, fetched: {p['fetched_at']})")
 
 
 @repo_app.command("status")

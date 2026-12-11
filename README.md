@@ -273,6 +273,32 @@ osinator extract --file notes.txt --json              # machine-readable
 - Emails are lowercased and deduplicated; domains are lowercased and
   deduplicated; IPs are validated (IPv4 and IPv6); every category is sorted.
 
+## Entity normalization & dedup
+
+`osinator case entities <case_id>` derives a merged entity list from a case's
+evidence — the same entity appearing across sources becomes one entity with
+full provenance. Nothing is stored back into the case file; the view is
+derived.
+
+```bash
+osinator case entities <case_id>          # table + provenance
+osinator case entities <case_id> --json   # machine-readable
+```
+
+Normalization rules:
+
+- **emails**: trimmed, lowercased
+- **domains**: lowercased, trailing dot stripped, leading `*.` wildcard prefix
+  stripped, leading `www.` stripped
+- **urls**: scheme and host lowercased, default ports dropped (80/http,
+  443/https), fragment dropped, trailing slash dropped when the path is empty
+  (non-empty trailing slashes are kept); path and query are preserved as-is
+- **ips**: canonical form via `ipaddress` (IPv6 compressed, IPv4 dotted quad)
+
+Entities merge on (type, normalized value); raw variants and provenance
+(source, query, fetched_at) are kept. Known limitation: extraction and
+normalization are heuristics — results are candidates for human review.
+
 ## Audit log
 
 Every outbound query is logged to a local-only JSONL file — mandatory, never
@@ -389,6 +415,7 @@ src/osinator/
 ├── repo.py             # git status/pull/push for the shared cases repo
 ├── audit.py            # mandatory JSONL audit log
 ├── extract.py          # entity extraction from free text (emails, domains, URLs, IPs)
+├── normalize.py        # normalization/dedup of evidence (with provenance)
 ├── case.py             # case model, JSON storage, schema validation
 ├── report.py           # Jinja2 → Markdown
 ├── adapters/

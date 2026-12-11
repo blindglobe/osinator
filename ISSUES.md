@@ -82,9 +82,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #7 — Normalization/dedup of evidence
 **Labels**: epic, analysis
-**Status**: open
+**Status**: closed
 **Description**: Same entity across sources → one entity with provenance.
-**Acceptance criteria**: normalization rules documented; dedup tested
+**Acceptance criteria**:
+- [x] Normalization rules documented (README + normalize.py docstring)
+- [x] Dedup tested (tests/test_normalize.py, CLI test)
 
 ### #8 — Confidence/provenance scoring
 **Labels**: epic, analysis
@@ -343,10 +345,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 - Shipped: v0.1.2 (tagged `v0.1.2`) — cases, adapters (DNS, RDAP, subdomain
   enumeration, ASN/geo, URLhaus, OTX, GitHub), Markdown reports, audit log,
   keyring storage, git workflow
-- Done since v0.1.2 (unreleased): entity extraction (`osinator extract`)
-- Tests: 64 local + 8 internet-marked (local tests are the gate)
-- In progress: Epic 2 — Enrichment & analysis (1 of 5 done)
-- Next step: Epic 2 — #7 normalization/dedup of evidence
+- Done since v0.1.2 (unreleased): entity extraction (`osinator extract`),
+  normalization/dedup of evidence (`osinator case entities`)
+- Tests: 74 local + 8 internet-marked (local tests are the gate)
+- In progress: Epic 2 — Enrichment & analysis (2 of 5 done)
+- Next step: Epic 2 — #8 confidence/provenance scoring per finding
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

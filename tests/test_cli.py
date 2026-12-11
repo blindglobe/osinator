@@ -141,3 +141,39 @@ def test_extract_missing_file_exits_1(tmp_path):
         app, ["extract", "--file", str(tmp_path / "nope.txt")], env=env
     )
     assert result.exit_code == 1
+
+
+def test_case_entities_dedup_with_provenance(tmp_path):
+    from osinator import case as case_mod
+
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(
+        app,
+        ["case", "new", "--title", "T", "--target", "example.com"],
+        env=env,
+    )
+    assert result.exit_code == 0
+    case_id = result.output.split("Created case")[1].split()[0].strip()
+
+    from osinator import config as config_mod
+
+    cfg_obj = config_mod.load(cfg)
+    case = case_mod.load_case(case_id, cfg_obj.cases_repo)
+    case_mod.append_evidence(
+        case,
+        source="subdomains",
+        query="example.com",
+        data={"query": "example.com", "subdomains": ["www.example.com", "api.example.com"]},
+    )
+    case_mod.save_case(case, cfg_obj.cases_repo)
+
+    result = runner.invoke(app, ["case", "entities", case_id], env=env)
+    assert result.exit_code == 0
+    assert "example.com" in result.output
+    assert "api.example.com" in result.output
+    assert "subdomains" in result.output
+
+    result = runner.invoke(app, ["case", "entities", case_id, "--json"], env=env)
+    assert result.exit_code == 0
+    assert '"value": "example.com"' in result.output
