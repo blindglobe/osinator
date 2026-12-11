@@ -71,7 +71,8 @@ osinator config unset-key hibp        # delete from the keyring
 ```
 
 The config may also name an env var per key — `[api_keys] hibp = "HIBP_API_KEY"`
-— which takes precedence over the keyring.
+— which takes precedence over the keyring. See [KEYS.md](KEYS.md) for the full
+list of key-requiring adapters and step-by-step setup.
 
 ### RDAP adapter
 
