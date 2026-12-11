@@ -1,13 +1,13 @@
 ---
-name: osint-cli
-description: "Work in the osint CLI project — add adapters, run lookups, manage cases and reports, manage API keys, sync the shared cases repo via git, enforce the ethics gate and audit logging. Use when editing this repository or running osint commands."
+name: osinator-cli
+description: "Work in the osinator CLI project — add adapters, run lookups, manage cases and reports, manage API keys, sync the shared cases repo via git, enforce the ethics gate and audit logging. Use when editing this repository or running osinator commands."
 license: MIT
 metadata:
-  author: osint-project
+  author: osinator-project
   version: "0.1.0"
 ---
 
-# osint CLI skill
+# osinator CLI skill
 
 ## Setup check (run first)
 
@@ -21,15 +21,15 @@ to global installs or unpinned dependencies.
 ## Key commands
 
 ```bash
-uv run osint config show
-uv run osint config set-key <name>   # store API key in the OS keyring
-uv run osint case list
-uv run osint case new --title "..." --target "..."
-uv run osint lookup --source <name> --query <query> --case <id>
-uv run osint case report <id>
-uv run osint repo status
-uv run osint repo pull
-uv run osint repo push
+uv run osinator config show
+uv run osinator config set-key <name>   # store API key in the OS keyring
+uv run osinator case list
+uv run osinator case new --title "..." --target "..."
+uv run osinator lookup --source <name> --query <query> --case <id>
+uv run osinator case report <id>
+uv run osinator repo status
+uv run osinator repo pull
+uv run osinator repo push
 ```
 
 ## Backlog sync
@@ -46,9 +46,9 @@ uv run pytest -m internet   # live API tests
 
 ## Adding an adapter
 
-1. Create `src/osint/adapters/<name>.py` — subclass `BaseAdapter`, set
+1. Create `src/osinator/adapters/<name>.py` — subclass `BaseAdapter`, set
    `name` and `category`, implement `fetch(query) -> dict`.
-2. Register it in `src/osint/adapters/__init__.py` (`ADAPTERS` dict).
+2. Register it in `src/osinator/adapters/__init__.py` (`ADAPTERS` dict).
 3. Opt in per-machine in the user's config: `[ethics.sources] <name> = true`.
 4. Validate a lookup and confirm the audit log entry was written.
 
@@ -58,11 +58,11 @@ Rules:
   writes the mandatory audit entry.
 - **No scraping/evasion/stealth** — read-only public APIs only.
 - **No secrets in code or repo** — resolve keys via `Config.api_key()`.
-- **Case files** must validate against `src/osint/schema/case.schema.json`.
+- **Case files** must validate against `src/osinator/schema/case.schema.json`.
 
 ## Git workflow
 
-`osint repo status|pull|push` manages the shared cases repo. Pulls are
+`osinator repo status|pull|push` manages the shared cases repo. Pulls are
 fast-forward only; push commits and pushes. Never commit case files into
 this repository — they belong in the shared repo.
 

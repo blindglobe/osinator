@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from osint import repo as repo_mod
+from osinator import repo as repo_mod
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
 

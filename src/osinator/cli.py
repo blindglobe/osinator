@@ -27,7 +27,7 @@ def _cfg():
     cfg = config_mod.load()
     if cfg.cases_repo is None:
         console.print(
-            "[red]No cases_repo configured.[/red] Run `osint config init`."
+            "[red]No cases_repo configured.[/red] Run `osinator config init`."
         )
         raise typer.Exit(2)
     return cfg
@@ -91,7 +91,7 @@ def config_keys():
     cfg = config_mod.load()
     if not cfg.api_keys:
         console.print("[yellow]No API key entries configured.[/yellow]")
-        console.print("Keys stored in the OS keyring are not enumerable; use `osint config set-key`.")
+        console.print("Keys stored in the OS keyring are not enumerable; use `osinator config set-key`.")
         return
     for name, env in cfg.api_keys.items():
         console.print(f"{name} -> env:{env}")

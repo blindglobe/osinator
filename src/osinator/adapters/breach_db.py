@@ -1,6 +1,6 @@
 """Breach database adapter — HaveIBeenPwned breached-account check.
 
-Requires an API key (configured via `osint config set-key hibp`, an env var
+Requires an API key (configured via `osinator config set-key hibp`, an env var
 named in the config, or the keyring). Read-only; no scraping.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ class BreachDbAdapter(BaseAdapter):
         api_key = self.config.api_key("hibp")
         if not api_key:
             raise RuntimeError(
-                "breach-db requires an API key — run `osint config set-key hibp` "
+                "breach-db requires an API key — run `osinator config set-key hibp` "
                 '(or set [api_keys] hibp = "HIBP_API_KEY" in the config)'
             )
         resp = self.client.get(

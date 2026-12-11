@@ -1,9 +1,9 @@
 """Configuration loading.
 
-Config lives in ~/.config/osint/config.toml (XDG), overridable via
-OSINT_CONFIG. API keys are never stored here — the config only names an
+Config lives in ~/.config/osinator/config.toml (XDG), overridable via
+OSINATOR_CONFIG. API keys are never stored here — the config only names an
 environment variable to read them from. If no env var is configured, keys
-fall back to the OS keyring (see osint.keys).
+fall back to the OS keyring (see osinator.keys).
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import keys
 
-APP_NAME = "osint"
+APP_NAME = "osinator"
 
 
 def default_config_path() -> Path:
@@ -54,7 +54,7 @@ class Config:
 
 
 def load(path: Path | None = None) -> Config:
-    p = path or Path(os.environ.get("OSINT_CONFIG", default_config_path()))
+    p = path or Path(os.environ.get("OSINATOR_CONFIG", default_config_path()))
     if not p.exists():
         return Config(path=p)
     data = tomllib.loads(p.read_text())
@@ -78,10 +78,10 @@ def load(path: Path | None = None) -> Config:
 
 
 EXAMPLE_CONFIG = """\
-# osint configuration
+# osinator configuration
 # Cases are stored as JSON files in a separate git repository for team sharing.
-# Example: cases_repo = "/Users/you/osint-cases"
-cases_repo = "/path/to/osint-cases"
+# Example: cases_repo = "/Users/you/osinator-cases"
+cases_repo = "/path/to/osinator-cases"
 
 # Audit log (mandatory, local-only). Override to relocate.
 # audit_log = "/path/to/audit.jsonl"
@@ -93,5 +93,5 @@ enabled = true
 [ethics.sources]
 dns = true
 # rdap = true
-# breach-db = true   # opt in after `osint config set-key hibp`
+# breach-db = true   # opt in after `osinator config set-key hibp`
 """

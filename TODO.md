@@ -38,11 +38,11 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 3 — Case UX & storage
 
-- ⬜ Case search/filter (`osint case search --tag`, `--target`)
+- ⬜ Case search/filter (`osinator case search --tag`, `--target`)
 - ⬜ Notes/annotations per case
 - ⬜ Tags, status (open/closed/archived)
 - ⬜ Raw evidence attachments (content-addressed, in the cases repo)
-- ⬜ `osint case export` / `import` (portable bundle: JSON + evidence zip)
+- ⬜ `osinator case export` / `import` (portable bundle: JSON + evidence zip)
 
 ## Epic 4 — Reporting & output
 
@@ -53,33 +53,33 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 5 — Automation & watchlists
 
-- ⬜ Watchlists: `osint watch --domain acme.com --alert breach-db` → re-check + notify
-- ⬜ Batch lookup: `osint lookup --file targets.txt`
+- ⬜ Watchlists: `osinator watch --domain acme.com --alert breach-db` → re-check + notify
+- ⬜ Batch lookup: `osinator lookup --file targets.txt`
 - ⬜ Config-driven pipelines (lookup → enrich → report in one command)
 - ⬜ Scheduled runs via cron/systemd (tool stays simple; scheduling stays in the OS)
 
 ## Epic 6 — Team hardening
 
 - ⬜ Case ownership/assignment in the schema
-- ⬜ `osint case list --mine`, `--unassigned`
+- ⬜ `osinator case list --mine`, `--unassigned`
 - ⬜ Merge-conflict-aware workflow (case locking or clearer conflict docs)
-- ⬜ Audit log retention + `osint audit export` (compliance reporting)
+- ⬜ Audit log retention + `osinator audit export` (compliance reporting)
 - ⬜ PII handling notes + retention policy docs
 
 ## Epic 7 — Quality & distribution
 
-- 🟡 Versioned release v0.1.0 (done) — remaining: CI test matrix, lint (ruff), type check (mypy), shell completions, man page, PyPI publishing, `osint doctor`
+- 🟡 Versioned release v0.1.0 (done) — remaining: CI test matrix, lint (ruff), type check (mypy), shell completions, man page, PyPI publishing, `osinator doctor`
 - ⬜ CI: test matrix (local + internet-marked), lint, mypy
-- ⬜ Shell completions (`osint --install-completion`)
+- ⬜ Shell completions (`osinator --install-completion`)
 - ⬜ Man page / richer `--help`
 - ⬜ Versioned releases + PyPI publishing
-- ⬜ `osint doctor` — environment/config sanity check
+- ⬜ `osinator doctor` — environment/config sanity check
 
 ## Epic 8 — Local LLM interface
 
 - ⬜ LLM as a registered adapter (ethics-gated, audited)
 - ⬜ Local model via Ollama/MLX — no case data leaves the machine
-- ⬜ `osint ask` / `osint summarize` / `osint extract` — read-only analysis
+- ⬜ `osinator ask` / `osinator summarize` / `osinator extract` — read-only analysis
 - ⬜ PII discipline: local-only by default; hosted API only when explicitly configured
 
 ## Epic 9 — LoRA training pipeline (later)

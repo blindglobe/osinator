@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from osint.cli import app
+from osinator.cli import app
 
 runner = CliRunner()
 
@@ -25,14 +25,14 @@ def _write_config(tmp_path, sources=None):
 
 def test_config_show(tmp_path):
     cfg = _write_config(tmp_path)
-    result = runner.invoke(app, ["config", "show"], env={"OSINT_CONFIG": str(cfg)})
+    result = runner.invoke(app, ["config", "show"], env={"OSINATOR_CONFIG": str(cfg)})
     assert result.exit_code == 0
     assert "cases_repo" in result.output
 
 
 def test_case_new_and_list(tmp_path):
     cfg = _write_config(tmp_path)
-    env = {"OSINT_CONFIG": str(cfg)}
+    env = {"OSINATOR_CONFIG": str(cfg)}
     result = runner.invoke(
         app,
         ["case", "new", "--title", "Test case", "--target", "example.com"],
@@ -48,7 +48,7 @@ def test_case_new_and_list(tmp_path):
 
 def test_lookup_ethics_gate(tmp_path):
     cfg = _write_config(tmp_path, sources={})
-    env = {"OSINT_CONFIG": str(cfg)}
+    env = {"OSINATOR_CONFIG": str(cfg)}
     result = runner.invoke(
         app, ["lookup", "--source", "dns", "--query", "example.com"], env=env
     )
@@ -57,7 +57,7 @@ def test_lookup_ethics_gate(tmp_path):
 
 def test_lookup_unknown_source(tmp_path):
     cfg = _write_config(tmp_path)
-    env = {"OSINT_CONFIG": str(cfg)}
+    env = {"OSINATOR_CONFIG": str(cfg)}
     result = runner.invoke(
         app, ["lookup", "--source", "nonexistent", "--query", "x"], env=env
     )
@@ -67,7 +67,7 @@ def test_lookup_unknown_source(tmp_path):
 def test_repo_status_missing_repo(tmp_path):
     cfg = tmp_path / "config.toml"
     cfg.write_text(f'cases_repo = "{tmp_path}/nonexistent"\n')
-    env = {"OSINT_CONFIG": str(cfg)}
+    env = {"OSINATOR_CONFIG": str(cfg)}
     result = runner.invoke(app, ["repo", "status"], env=env)
     assert result.exit_code == 1
 
@@ -81,7 +81,7 @@ def test_repo_status_clean(tmp_path):
     cfg = _write_config(tmp_path)
     # rewrite cases_repo to the real git repo
     cfg.write_text(cfg.read_text().replace(f'{tmp_path}/cases', str(repo)))
-    env = {"OSINT_CONFIG": str(cfg)}
+    env = {"OSINATOR_CONFIG": str(cfg)}
     result = runner.invoke(app, ["repo", "status"], env=env)
     assert result.exit_code == 0
     assert "clean" in result.output

@@ -1,7 +1,7 @@
 """API key storage via the OS keyring.
 
 Keys never touch the repo or the config file — only the OS keyring (service
-name "osint") and, optionally, an env var named in the config. The keyring
+name "osinator") and, optionally, an env var named in the config. The keyring
 is injectable for tests.
 """
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 import keyring
 from keyring.errors import PasswordDeleteError
 
-SERVICE = "osint"
+SERVICE = "osinator"
 
 
 def set_key(name: str, value: str) -> None:

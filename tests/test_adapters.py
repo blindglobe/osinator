@@ -10,8 +10,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from osint import adapters
-from osint.config import Config, Ethics
+from osinator import adapters
+from osinator.config import Config, Ethics
 
 
 def _config(tmp_path, sources=None, enabled=True):
@@ -79,7 +79,7 @@ def test_run_audits_errors(tmp_path):
 
 
 def test_breach_db_404_means_not_breached(tmp_path, fake_keyring):
-    fake_keyring.set_password("osint", "hibp", "test-key")
+    fake_keyring.set_password("osinator", "hibp", "test-key")
     cfg = _config(tmp_path)
     adapter = adapters.get_adapter("breach-db", cfg)
     adapter.client = _mock_client(lambda request: httpx.Response(404))
@@ -88,7 +88,7 @@ def test_breach_db_404_means_not_breached(tmp_path, fake_keyring):
 
 
 def test_breach_db_200_parses_breaches(tmp_path, fake_keyring):
-    fake_keyring.set_password("osint", "hibp", "test-key")
+    fake_keyring.set_password("osinator", "hibp", "test-key")
     cfg = _config(tmp_path)
     adapter = adapters.get_adapter("breach-db", cfg)
 
@@ -210,7 +210,7 @@ def test_rdap_ip_parsing(tmp_path):
 
 @pytest.mark.internet
 def test_rdap_live_domain():
-    from osint.config import Config, Ethics
+    from osinator.config import Config, Ethics
 
     cfg = Config(
         path=Path("/tmp/x"),

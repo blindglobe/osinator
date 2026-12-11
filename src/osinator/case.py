@@ -13,7 +13,7 @@ import jsonschema
 
 def load_schema() -> dict:
     return json.loads(
-        resources.files("osint").joinpath("schema/case.schema.json").read_text()
+        resources.files("osinator").joinpath("schema/case.schema.json").read_text()
     )
 
 

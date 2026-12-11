@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from osint import case as case_mod
+from osinator import case as case_mod
 
 
 def test_new_save_load_round_trip(tmp_path):

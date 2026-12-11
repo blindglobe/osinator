@@ -2,27 +2,27 @@
 
 ## What this project is
 
-`osint` — a single-person CLI for OSINT investigations, designed to extend
+`osinator` — a single-person CLI for OSINT investigations, designed to extend
 to small coordinated teams. Python 3.11+, managed with `uv`.
 
 ## Setup
 
 ```bash
-uv sync            # creates .venv, installs pinned deps, installs osint editable
+uv sync            # creates .venv, installs pinned deps, installs osinator editable
 ```
 
 ## Commands
 
 ```bash
-uv run osint --help
-uv run osint config show
-uv run osint case list
-uv run osint case new --title "..." --target "..."
-uv run osint lookup --source dns --query example.com --case <id>
-uv run osint case report <id>
-uv run osint repo status
-uv run osint repo pull
-uv run osint repo push
+uv run osinator --help
+uv run osinator config show
+uv run osinator case list
+uv run osinator case new --title "..." --target "..."
+uv run osinator lookup --source dns --query example.com --case <id>
+uv run osinator case report <id>
+uv run osinator repo status
+uv run osinator repo pull
+uv run osinator repo push
 ```
 
 ## Tests
@@ -38,23 +38,23 @@ repos. Never add a test that requires the network without marking it
 
 ## Architecture
 
-- `src/osint/cli.py` — typer app: `config`, `case`, `repo`, `lookup` commands.
-- `src/osint/config.py` — loads `~/.config/osint/config.toml` (or `$OSINT_CONFIG`);
+- `src/osinator/cli.py` — typer app: `config`, `case`, `repo`, `lookup` commands.
+- `src/osinator/config.py` — loads `~/.config/osinator/config.toml` (or `$OSINATOR_CONFIG`);
   exposes `Config` with `cases_repo`, `audit_log`, `ethics`, `api_keys`.
   `api_key()` resolves env var first, then the OS keyring.
-- `src/osint/keys.py` — API key storage in the OS keyring (service `osint`).
+- `src/osinator/keys.py` — API key storage in the OS keyring (service `osinator`).
   Keys are never in the repo, the config file, or tests.
-- `src/osint/repo.py` — git status/pull/push for the shared cases repo.
+- `src/osinator/repo.py` — git status/pull/push for the shared cases repo.
   Pulls are fast-forward only; never merges or rebases implicitly.
-- `src/osint/adapters/base.py` — `BaseAdapter.run()` is the **only** public entry
+- `src/osinator/adapters/base.py` — `BaseAdapter.run()` is the **only** public entry
   point. It enforces the ethics gate and writes the audit entry before
   `fetch()` runs. Never bypass it.
-- `src/osint/adapters/__init__.py` — `ADAPTERS` registry. New sources: subclass
+- `src/osinator/adapters/__init__.py` — `ADAPTERS` registry. New sources: subclass
   `BaseAdapter`, implement `fetch()`, register here.
-- `src/osint/case.py` — case model; files validated against
-  `src/osint/schema/case.schema.json` (draft 2020-12) on load and save.
-- `src/osint/report.py` — Jinja2 → Markdown.
-- `src/osint/audit.py` — mandatory JSONL audit log (local-only, relocatable,
+- `src/osinator/case.py` — case model; files validated against
+  `src/osinator/schema/case.schema.json` (draft 2020-12) on load and save.
+- `src/osinator/report.py` — Jinja2 → Markdown.
+- `src/osinator/audit.py` — mandatory JSONL audit log (local-only, relocatable,
   never disableable).
 
 ## Non-negotiable rules
@@ -66,7 +66,7 @@ repos. Never add a test that requires the network without marking it
    to the shared cases repo; it stays local.
 3. **API keys**: never stored in the repo, the config file, or tests. Config
    only names the env var (`[api_keys] name = "ENV_VAR"`) or relies on the
-   OS keyring (`osint config set-key <name>`). Resolve via `Config.api_key()`.
+   OS keyring (`osinator config set-key <name>`). Resolve via `Config.api_key()`.
 4. **Cases repo**: separate git repo, configured via `cases_repo`. Never
    commit case files or audit logs into this repository.
 5. **Schema**: case files must validate against `schema/case.schema.json`.
@@ -105,6 +105,6 @@ in sync:
 ## Team workflow
 
 1. One git repo holds `cases/*.json` — clone it per machine.
-2. Point each config at their clone (`cases_repo = "~/osint-cases"`).
+2. Point each config at their clone (`cases_repo = "~/osinator-cases"`).
 3. Commit/push cases as you work; one file per case keeps merges clean.
 4. Audit logs stay local.

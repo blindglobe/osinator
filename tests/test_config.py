@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from osint import config as config_mod
+from osinator import config as config_mod
 
 
 def test_load_defaults(tmp_path, monkeypatch):
-    monkeypatch.delenv("OSINT_CONFIG", raising=False)
+    monkeypatch.delenv("OSINATOR_CONFIG", raising=False)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     cfg = config_mod.load()
     assert cfg.cases_repo is None
@@ -39,7 +39,7 @@ def test_api_key_env_var_wins(tmp_path, monkeypatch, fake_keyring):
     p.write_text('[api_keys]\nhibp = "HIBP_API_KEY"\n')
     cfg = config_mod.load(p)
     monkeypatch.setenv("HIBP_API_KEY", "env-value")
-    fake_keyring.set_password("osint", "hibp", "keyring-value")
+    fake_keyring.set_password("osinator", "hibp", "keyring-value")
     assert cfg.api_key("hibp") == "env-value"
 
 
@@ -48,7 +48,7 @@ def test_api_key_falls_back_to_keyring(tmp_path, monkeypatch, fake_keyring):
     p.write_text('[api_keys]\nhibp = "HIBP_API_KEY"\n')
     cfg = config_mod.load(p)
     monkeypatch.delenv("HIBP_API_KEY", raising=False)
-    fake_keyring.set_password("osint", "hibp", "keyring-value")
+    fake_keyring.set_password("osinator", "hibp", "keyring-value")
     assert cfg.api_key("hibp") == "keyring-value"
 
 

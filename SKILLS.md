@@ -4,12 +4,12 @@ Project skills live in `.agents/skills/<name>/SKILL.md` and are discovered by
 the harness from this directory. This index lists what is available and when
 to use it.
 
-## osint-cli
+## osinator-cli
 
 **When**: editing this repository, adding adapters, running lookups, or
 managing cases/reports.
 
-**Location**: `.agents/skills/osint-cli/SKILL.md`
+**Location**: `.agents/skills/osinator-cli/SKILL.md`
 
 **Covers**: setup (`uv sync`), CLI commands, adding a new source adapter,
 API key storage, the shared repo git workflow, the ethics gate + audit

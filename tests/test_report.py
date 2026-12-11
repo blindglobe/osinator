@@ -1,7 +1,7 @@
 """Local tests for Markdown report rendering."""
 from __future__ import annotations
 
-from osint import case as case_mod, report
+from osinator import case as case_mod, report
 
 
 def test_render_contains_core_fields():

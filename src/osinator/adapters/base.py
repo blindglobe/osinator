@@ -28,7 +28,7 @@ class BaseAdapter:
         self.client = client or httpx.Client(
             timeout=30,
             follow_redirects=self.follow_redirects,
-            headers={"User-Agent": "osint/0.1 (single-person OSINT CLI)"},
+            headers={"User-Agent": "osinator/0.1 (single-person OSINT CLI)"},
         )
 
     def check_ethics(self) -> None:

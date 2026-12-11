@@ -8,12 +8,12 @@ from __future__ import annotations
 import keyring
 import pytest
 
-from osint import keys
+from osinator import keys
 
 
 @pytest.fixture
 def fake_keyring(monkeypatch):
-    """In-memory keyring stub injected into osint.keys."""
+    """In-memory keyring stub injected into osinator.keys."""
 
     class FakeKeyring:
         def __init__(self):

@@ -63,7 +63,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 **Labels**: epic, analysis
 **Status**: open
 **Description**: Extract emails, domains, URLs, IPs from notes/evidence text.
-**Acceptance criteria**: `osint extract` command; unit tests with golden fixtures
+**Acceptance criteria**: `osinator extract` command; unit tests with golden fixtures
 
 ### #7 — Normalization/dedup of evidence
 **Labels**: epic, analysis
@@ -81,7 +81,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 **Labels**: epic, analysis
 **Status**: open
 **Description**: Chronological evidence view per case.
-**Acceptance criteria**: `osint case timeline <id>`; derived from evidence (not stored)
+**Acceptance criteria**: `osinator case timeline <id>`; derived from evidence (not stored)
 
 ### #10 — Graph export (JSON/DOT)
 **Labels**: epic, analysis
@@ -94,7 +94,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 ### #11 — Case search/filter
 **Labels**: epic, ux
 **Status**: open
-**Description**: `osint case search --tag`, `--target`.
+**Description**: `osinator case search --tag`, `--target`.
 **Acceptance criteria**: filter flags; tests
 
 ### #12 — Notes/annotations per case
@@ -152,13 +152,13 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 ### #20 — Watchlists
 **Labels**: epic, automation
 **Status**: open
-**Description**: `osint watch --domain acme.com --alert breach-db` → re-check + notify.
+**Description**: `osinator watch --domain acme.com --alert breach-db` → re-check + notify.
 **Acceptance criteria**: watch config; tests (mocked)
 
 ### #21 — Batch lookup
 **Labels**: epic, automation
 **Status**: open
-**Description**: `osint lookup --file targets.txt`.
+**Description**: `osinator lookup --file targets.txt`.
 **Acceptance criteria**: file input; tests
 
 ### #22 — Config-driven pipelines
@@ -196,7 +196,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 ### #27 — Audit log retention + export
 **Labels**: epic, team, compliance
 **Status**: open
-**Description**: Retention policy + `osint audit export`.
+**Description**: Retention policy + `osinator audit export`.
 **Acceptance criteria**: export command; tests
 
 ### #28 — PII handling + retention policy docs
@@ -216,7 +216,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 ### #30 — Shell completions
 **Labels**: epic, quality
 **Status**: open
-**Description**: `osint --install-completion`.
+**Description**: `osinator --install-completion`.
 **Acceptance criteria**: works for bash/zsh; docs
 
 ### #31 — Man page / richer help
@@ -231,7 +231,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 **Description**: Versioned releases + PyPI.
 **Acceptance criteria**: publish workflow; docs
 
-### #33 — `osint doctor`
+### #33 — `osinator doctor`
 **Labels**: epic, quality
 **Status**: open
 **Description**: Environment/config sanity check.
@@ -251,7 +251,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 **Description**: No case data leaves the machine.
 **Acceptance criteria**: docs; config
 
-### #36 — `osint ask` / `summarize` / `extract`
+### #36 — `osinator ask` / `summarize` / `extract`
 **Labels**: epic, llm
 **Status**: open
 **Description**: Read-only analysis commands.

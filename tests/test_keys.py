@@ -1,7 +1,7 @@
 """Local tests for API key storage (fake keyring — no real keychain)."""
 from __future__ import annotations
 
-from osint import keys
+from osinator import keys
 
 
 def test_set_get_delete(fake_keyring):
