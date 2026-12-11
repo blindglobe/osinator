@@ -1,0 +1,146 @@
+"""Adapter tests.
+
+Local tests use httpx.MockTransport — no network. Internet tests are marked
+and skipped by default (run with `uv run pytest -m internet`).
+"""
+from __future__ import annotations
+
+import httpx
+import pytest
+
+from osint import adapters
+from osint.config import Config, Ethics
+
+
+def _config(tmp_path, sources=None, enabled=True):
+    return Config(
+        path=tmp_path / "config.toml",
+        cases_repo=tmp_path,
+        audit_log=tmp_path / "audit.jsonl",
+        ethics=Ethics(
+            enabled=enabled,
+            sources=sources if sources is not None else {"dns": True, "breach-db": True},
+        ),
+    )
+
+
+def _mock_client(handler):
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_registry_contains_expected_sources():
+    assert "dns" in adapters.ADAPTERS
+    assert "breach-db" in adapters.ADAPTERS
+
+
+def test_ethics_gate_blocks_unopted_in(tmp_path):
+    cfg = _config(tmp_path, sources={})
+    adapter = adapters.get_adapter("dns", cfg)
+    with pytest.raises(adapters.EthicsViolation):
+        adapter.run("example.com")
+
+
+def test_ethics_disabled_allows_run(tmp_path):
+    cfg = _config(tmp_path, sources={}, enabled=False)
+    adapter = adapters.get_adapter("dns", cfg)
+    adapter.client = _mock_client(
+        lambda request: httpx.Response(200, json={"Status": 0})
+    )
+    assert adapter.run("example.com")["Status"] == 0
+
+
+def test_run_writes_audit_entries(tmp_path):
+    cfg = _config(tmp_path)
+    adapter = adapters.get_adapter("dns", cfg)
+    adapter.client = _mock_client(
+        lambda request: httpx.Response(200, json={"Status": 0, "Answer": []})
+    )
+    adapter.run("example.com", case_id="abc123")
+    lines = (tmp_path / "audit.jsonl").read_text().strip().splitlines()
+    assert len(lines) == 2  # query + query-ok
+    assert '"source": "dns"' in lines[0]
+    assert '"query": "example.com"' in lines[0]
+
+
+def test_run_audits_errors(tmp_path):
+    cfg = _config(tmp_path)
+    adapter = adapters.get_adapter("dns", cfg)
+
+    def handler(request):
+        return httpx.Response(500)
+
+    adapter.client = _mock_client(handler)
+    with pytest.raises(httpx.HTTPStatusError):
+        adapter.run("example.com")
+    lines = (tmp_path / "audit.jsonl").read_text().strip().splitlines()
+    assert any('"action": "query-error"' in line for line in lines)
+
+
+def test_breach_db_404_means_not_breached(tmp_path, fake_keyring):
+    fake_keyring.set_password("osint", "hibp", "test-key")
+    cfg = _config(tmp_path)
+    adapter = adapters.get_adapter("breach-db", cfg)
+    adapter.client = _mock_client(lambda request: httpx.Response(404))
+    result = adapter.run("user@example.com")
+    assert result == {"account": "user@example.com", "breached": False, "breaches": []}
+
+
+def test_breach_db_200_parses_breaches(tmp_path, fake_keyring):
+    fake_keyring.set_password("osint", "hibp", "test-key")
+    cfg = _config(tmp_path)
+    adapter = adapters.get_adapter("breach-db", cfg)
+
+    def handler(request):
+        assert request.headers["hibp-api-key"] == "test-key"
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "Name": "Adobe",
+                    "Domain": "adobe.com",
+                    "BreachDate": "2013-10-04",
+                    "PwnCount": 153,
+                    "DataClasses": ["Email"],
+                }
+            ],
+        )
+
+    adapter.client = _mock_client(handler)
+    result = adapter.run("user@example.com")
+    assert result["breached"] is True
+    assert result["breaches"][0]["name"] == "Adobe"
+    assert result["breaches"][0]["pwnCount"] == 153
+
+
+def test_breach_db_missing_key_raises(tmp_path, fake_keyring):
+    cfg = _config(tmp_path)
+    adapter = adapters.get_adapter("breach-db", cfg)
+    with pytest.raises(RuntimeError, match="API key"):
+        adapter.run("user@example.com")
+
+
+def test_unknown_source_raises(tmp_path):
+    cfg = _config(tmp_path)
+    with pytest.raises(KeyError, match="unknown source"):
+        adapters.get_adapter("nonexistent", cfg)
+
+
+@pytest.mark.internet
+def test_dns_live_lookup(tmp_path):
+    cfg = _config(tmp_path, sources={}, enabled=False)
+    adapter = adapters.get_adapter("dns", cfg)
+    result = adapter.run("example.com")
+    assert result.get("Status") == 0
+
+
+@pytest.mark.internet
+def test_breach_db_live(tmp_path, monkeypatch):
+    """Live HIBP check — only runs when HIBP_API_KEY is set."""
+    import os
+
+    if not os.environ.get("HIBP_API_KEY"):
+        pytest.skip("HIBP_API_KEY not set")
+    cfg = _config(tmp_path, sources={}, enabled=False)
+    adapter = adapters.get_adapter("breach-db", cfg)
+    result = adapter.run("nonexistent-account-should-not-exist-12345@example.com")
+    assert result["breached"] is False

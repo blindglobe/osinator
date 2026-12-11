@@ -1,0 +1,78 @@
+"""Case files: JSON, schema-validated, stored in a separate configurable
+git repository so team members can share via git."""
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import datetime, timezone
+from importlib import resources
+from pathlib import Path
+
+import jsonschema
+
+
+def load_schema() -> dict:
+    return json.loads(
+        resources.files("osint").joinpath("schema/case.schema.json").read_text()
+    )
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def new_case(title: str, target: str, owner: str) -> dict:
+    now = now_iso()
+    return {
+        "id": uuid.uuid4().hex[:8],
+        "title": title,
+        "target": target,
+        "owner": owner,
+        "created_at": now,
+        "updated_at": now,
+        "entities": [],
+        "evidence": [],
+    }
+
+
+def validate(case: dict) -> dict:
+    jsonschema.validate(case, load_schema())
+    return case
+
+
+def case_path(repo: Path, case_id: str) -> Path:
+    return repo / "cases" / f"{case_id}.json"
+
+
+def save_case(case: dict, repo: Path) -> Path:
+    validate(case)
+    p = case_path(repo, case["id"])
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(case, indent=2) + "\n")
+    return p
+
+
+def load_case(case_id: str, repo: Path) -> dict:
+    p = case_path(repo, case_id)
+    return validate(json.loads(p.read_text()))
+
+
+def list_cases(repo: Path) -> list[dict]:
+    cases_dir = repo / "cases"
+    if not cases_dir.exists():
+        return []
+    out = []
+    for p in sorted(cases_dir.glob("*.json")):
+        try:
+            out.append(validate(json.loads(p.read_text())))
+        except Exception:
+            continue  # skip malformed files; don't hide them silently in the UI
+    return out
+
+
+def append_evidence(case: dict, *, source: str, query: str, data: dict) -> dict:
+    case["evidence"].append(
+        {"source": source, "query": query, "fetched_at": now_iso(), "data": data}
+    )
+    case["updated_at"] = now_iso()
+    return case

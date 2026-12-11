@@ -1,0 +1,43 @@
+"""Local tests for case files: creation, validation, evidence, round trip."""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from osint import case as case_mod
+
+
+def test_new_save_load_round_trip(tmp_path):
+    case = case_mod.new_case("Test case", "example.com", "tester")
+    p = case_mod.save_case(case, tmp_path)
+    assert p.exists()
+    loaded = case_mod.load_case(case["id"], tmp_path)
+    assert loaded == case
+
+
+def test_load_invalid_case_raises(tmp_path):
+    (tmp_path / "cases").mkdir()
+    (tmp_path / "cases" / "bad.json").write_text(json.dumps({"id": "bad"}))
+    with pytest.raises(Exception):
+        case_mod.load_case("bad", tmp_path)
+
+
+def test_list_cases_skips_malformed(tmp_path):
+    good = case_mod.new_case("Good", "example.com", "tester")
+    case_mod.save_case(good, tmp_path)
+    (tmp_path / "cases" / "broken.json").write_text("not json")
+    cases = case_mod.list_cases(tmp_path)
+    assert [c["id"] for c in cases] == [good["id"]]
+
+
+def test_append_evidence(tmp_path):
+    case = case_mod.new_case("T", "example.com", "tester")
+    before = case["updated_at"]
+    case = case_mod.append_evidence(
+        case, source="dns", query="example.com", data={"Status": 0}
+    )
+    assert len(case["evidence"]) == 1
+    assert case["evidence"][0]["source"] == "dns"
+    assert case["evidence"][0]["data"] == {"Status": 0}
+    assert case["updated_at"] >= before

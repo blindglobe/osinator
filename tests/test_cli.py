@@ -1,0 +1,87 @@
+"""Local tests for the CLI (typer CliRunner, temp config — no network)."""
+from __future__ import annotations
+
+from typer.testing import CliRunner
+
+from osint.cli import app
+
+runner = CliRunner()
+
+
+def _write_config(tmp_path, sources=None):
+    sources = sources if sources is not None else {"dns": True}
+    src_lines = "\n".join(f"{name} = {str(v).lower()}" for name, v in sources.items())
+    cfg = tmp_path / "config.toml"
+    cfg.write_text(
+        f'cases_repo = "{tmp_path}/cases"\n'
+        f'audit_log = "{tmp_path}/audit.jsonl"\n'
+        "[ethics]\n"
+        "enabled = true\n"
+        "[ethics.sources]\n"
+        f"{src_lines}\n"
+    )
+    return cfg
+
+
+def test_config_show(tmp_path):
+    cfg = _write_config(tmp_path)
+    result = runner.invoke(app, ["config", "show"], env={"OSINT_CONFIG": str(cfg)})
+    assert result.exit_code == 0
+    assert "cases_repo" in result.output
+
+
+def test_case_new_and_list(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINT_CONFIG": str(cfg)}
+    result = runner.invoke(
+        app,
+        ["case", "new", "--title", "Test case", "--target", "example.com"],
+        env=env,
+    )
+    assert result.exit_code == 0
+    assert "Created case" in result.output
+
+    result = runner.invoke(app, ["case", "list"], env=env)
+    assert result.exit_code == 0
+    assert "Test case" in result.output
+
+
+def test_lookup_ethics_gate(tmp_path):
+    cfg = _write_config(tmp_path, sources={})
+    env = {"OSINT_CONFIG": str(cfg)}
+    result = runner.invoke(
+        app, ["lookup", "--source", "dns", "--query", "example.com"], env=env
+    )
+    assert result.exit_code == 3
+
+
+def test_lookup_unknown_source(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINT_CONFIG": str(cfg)}
+    result = runner.invoke(
+        app, ["lookup", "--source", "nonexistent", "--query", "x"], env=env
+    )
+    assert result.exit_code == 2
+
+
+def test_repo_status_missing_repo(tmp_path):
+    cfg = tmp_path / "config.toml"
+    cfg.write_text(f'cases_repo = "{tmp_path}/nonexistent"\n')
+    env = {"OSINT_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["repo", "status"], env=env)
+    assert result.exit_code == 1
+
+
+def test_repo_status_clean(tmp_path):
+    repo = tmp_path / "cases"
+    repo.mkdir()
+    import subprocess
+
+    subprocess.run(["git", "-C", str(repo), "init", "-b", "main"], check=True, capture_output=True)
+    cfg = _write_config(tmp_path)
+    # rewrite cases_repo to the real git repo
+    cfg.write_text(cfg.read_text().replace(f'{tmp_path}/cases', str(repo)))
+    env = {"OSINT_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["repo", "status"], env=env)
+    assert result.exit_code == 0
+    assert "clean" in result.output

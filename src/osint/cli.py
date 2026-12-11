@@ -1,0 +1,220 @@
+"""CLI entry point."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Optional
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from . import adapters, case as case_mod, config as config_mod, keys, repo as repo_mod, report as report_mod
+
+app = typer.Typer(help="Single-person CLI for OSINT investigations.", no_args_is_help=True)
+console = Console()
+
+config_app = typer.Typer(help="Configuration and ethics gate")
+case_app = typer.Typer(help="Case management")
+repo_app = typer.Typer(help="Shared cases repo workflow")
+app.add_typer(config_app, name="config")
+app.add_typer(case_app, name="case")
+app.add_typer(repo_app, name="repo")
+
+
+def _cfg():
+    cfg = config_mod.load()
+    if cfg.cases_repo is None:
+        console.print(
+            "[red]No cases_repo configured.[/red] Run `osint config init`."
+        )
+        raise typer.Exit(2)
+    return cfg
+
+
+@config_app.command("init")
+def config_init(path: Optional[Path] = typer.Option(None, "--path", help="Config file path")):
+    """Write a starter config with the ethics gate enabled."""
+    p = path or config_mod.default_config_path()
+    if p.exists():
+        console.print(f"[yellow]Config already exists:[/yellow] {p}")
+        raise typer.Exit(1)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(config_mod.EXAMPLE_CONFIG)
+    console.print(f"[green]Wrote[/green] {p}")
+    console.print("Edit cases_repo and [ethics.sources] before running lookups.")
+
+
+@config_app.command("show")
+def config_show():
+    """Print the effective config."""
+    cfg = config_mod.load()
+    t = Table(title="Effective config")
+    t.add_column("key")
+    t.add_column("value")
+    t.add_row("path", str(cfg.path))
+    t.add_row("cases_repo", str(cfg.cases_repo))
+    t.add_row("audit_log", str(cfg.audit_log))
+    t.add_row("ethics.enabled", str(cfg.ethics.enabled))
+    t.add_row("ethics.sources", json.dumps(cfg.ethics.sources))
+    t.add_row("api_keys", json.dumps(cfg.api_keys))
+    console.print(t)
+
+
+@config_app.command("set-key")
+def config_set_key(
+    name: str = typer.Argument(..., help="Key name (e.g. hibp)"),
+    value: Optional[str] = typer.Option(None, "--value", help="Value (omit to be prompted)"),
+):
+    """Store an API key in the OS keyring (never in the repo or config file)."""
+    value = value or typer.prompt(f"API key for '{name}'", hide_input=True)
+    if not value:
+        console.print("[red]Empty key — nothing stored.[/red]")
+        raise typer.Exit(1)
+    keys.set_key(name, value)
+    console.print(f"[green]Stored[/green] '{name}' in the OS keyring (service: {keys.SERVICE})")
+
+
+@config_app.command("unset-key")
+def config_unset_key(name: str = typer.Argument(..., help="Key name")):
+    """Delete a key from the OS keyring."""
+    if keys.delete_key(name):
+        console.print(f"[green]Deleted[/green] '{name}'")
+    else:
+        console.print(f"[yellow]No key stored for[/yellow] '{name}'")
+
+
+@config_app.command("keys")
+def config_keys():
+    """Show configured key names (never values)."""
+    cfg = config_mod.load()
+    if not cfg.api_keys:
+        console.print("[yellow]No API key entries configured.[/yellow]")
+        console.print("Keys stored in the OS keyring are not enumerable; use `osint config set-key`.")
+        return
+    for name, env in cfg.api_keys.items():
+        console.print(f"{name} -> env:{env}")
+
+
+@case_app.command("new")
+def case_new(
+    title: str = typer.Option(..., help="Case title"),
+    target: str = typer.Option(..., help="Investigation target (domain, person, org, IP...)"),
+    owner: Optional[str] = typer.Option(None, help="Owner (default: $USER)"),
+):
+    """Create a new case in the shared JSON repo."""
+    cfg = _cfg()
+    owner = owner or os.environ.get("USER", "unknown")
+    case = case_mod.new_case(title=title, target=target, owner=owner)
+    p = case_mod.save_case(case, cfg.cases_repo)
+    console.print(f"[green]Created case[/green] {case['id']} -> {p}")
+
+
+@case_app.command("list")
+def case_list():
+    """List cases in the shared repo."""
+    cfg = _cfg()
+    cases = case_mod.list_cases(cfg.cases_repo)
+    if not cases:
+        console.print("[yellow]No cases found.[/yellow]")
+        return
+    t = Table(title="Cases")
+    t.add_column("id")
+    t.add_column("title")
+    t.add_column("target")
+    t.add_column("owner")
+    t.add_column("evidence", justify="right")
+    for c in cases:
+        t.add_row(c["id"], c["title"], c["target"], c["owner"], str(len(c["evidence"])))
+    console.print(t)
+
+
+@case_app.command("report")
+def case_report(case_id: str, out: Optional[Path] = typer.Option(None, "--out", help="Write to file instead of stdout")):
+    """Render a case as Markdown."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    md = report_mod.render(case)
+    if out:
+        out.write_text(md)
+        console.print(f"[green]Wrote[/green] {out}")
+    else:
+        console.print(md)
+
+
+@repo_app.command("status")
+def repo_status():
+    """Show the shared cases repo status (clean or changed files)."""
+    cfg = _cfg()
+    try:
+        result = repo_mod.status(cfg.cases_repo)
+    except repo_mod.RepoError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    if result == "clean":
+        console.print("[green]clean[/green]")
+    else:
+        console.print(result)
+
+
+@repo_app.command("pull")
+def repo_pull():
+    """Fast-forward pull the shared cases repo."""
+    cfg = _cfg()
+    try:
+        result = repo_mod.pull(cfg.cases_repo)
+    except repo_mod.RepoError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    console.print(f"[green]Pulled:[/green] {result}")
+
+
+@repo_app.command("push")
+def repo_push(
+    message: Optional[str] = typer.Option(None, "--message", "-m", help="Commit message (default: date)"),
+):
+    """Commit local changes to the shared cases repo and push."""
+    cfg = _cfg()
+    try:
+        result = repo_mod.commit_and_push(cfg.cases_repo, message)
+    except repo_mod.RepoError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    console.print(f"[green]Pushed:[/green] {result}")
+
+
+@app.command("lookup")
+def lookup(
+    source: str = typer.Option(..., help="Adapter name (e.g. dns)"),
+    query: str = typer.Option(..., help="Query to run"),
+    case_id: Optional[str] = typer.Option(None, "--case", help="Attach evidence to this case"),
+):
+    """Run an adapter lookup (ethics-gated, audited)."""
+    cfg = _cfg()
+    try:
+        adapter = adapters.get_adapter(source, cfg)
+    except KeyError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(2)
+
+    try:
+        result = adapter.run(query, case_id=case_id)
+    except adapters.EthicsViolation as exc:
+        console.print(f"[red]Ethics gate:[/red] {exc}")
+        raise typer.Exit(3)
+    except Exception as exc:
+        console.print(f"[red]Lookup failed:[/red] {exc}")
+        raise typer.Exit(1)
+
+    if case_id:
+        case = case_mod.load_case(case_id, cfg.cases_repo)
+        case_mod.append_evidence(case, source=source, query=query, data=result)
+        case_mod.save_case(case, cfg.cases_repo)
+        console.print(f"[green]Evidence attached to case[/green] {case_id}")
+
+    console.print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    app()

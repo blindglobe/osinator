@@ -1,0 +1,182 @@
+# osint
+
+Single-person CLI for OSINT investigations, built to extend to small
+coordinated teams. Local-first, JSON-based, ethics-gated, fully audited.
+
+## What it does
+
+- **Cases** — named investigations stored as JSON files in a **separate
+  configurable git repository** (shared with teammates via git).
+- **Adapters** — pluggable, read-only sources (DNS, breach checks, etc.).
+  Every adapter is ethics-gated and audited at the boundary.
+- **Reports** — render any case as Markdown (evidence + provenance).
+- **Audit log** — mandatory, local-only JSONL; every outbound query is logged
+  before it fires. Cannot be disabled, only relocated.
+
+## Install
+
+Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync          # creates .venv, installs pinned deps, installs osint editable
+```
+
+The dependency tree is pinned in `uv.lock` — commit it and teammates get
+identical environments with `uv sync`.
+
+External packages installed automatically: `typer`, `rich`, `httpx`,
+`jinja2`, `jsonschema`, `keyring`. External tools you need: `git` (for the
+shared case repo).
+
+## Setup
+
+```bash
+osint config init          # writes ~/.config/osint/config.toml
+```
+
+Edit the config:
+
+```toml
+cases_repo = "/path/to/osint-cases"   # separate git repo for case sharing
+
+[ethics]
+enabled = true
+
+[ethics.sources]
+dns = true                 # opt in per source
+```
+
+Then `git init` the cases repo, add `.gitignore` for nothing sensitive, and
+`git remote add origin <your-shared-repo>`.
+
+## Usage
+
+```bash
+osint config show                                  # effective config
+osint case new --title "Acme investigation" --target acme.com
+osint case list
+osint lookup --source dns --query acme.com --case <case-id>
+osint case report <case-id>                        # Markdown to stdout
+osint case report <case-id> --out report.md
+```
+
+### API keys
+
+Keys live in the OS keyring (never the repo, never the config file).
+
+```bash
+osint config set-key hibp          # prompts for the key (or --value)
+osint config keys                  # show configured key names (not values)
+osint config unset-key hibp        # delete from the keyring
+```
+
+The config may also name an env var per key — `[api_keys] hibp = "HIBP_API_KEY"`
+— which takes precedence over the keyring.
+
+### Breach database adapter
+
+`breach-db` checks an account against HaveIBeenPwned's breached-account API.
+
+```bash
+osint config set-key hibp          # store the key
+# edit config: [ethics.sources] breach-db = true
+osint lookup --source breach-db --query victim@example.com --case <case-id>
+```
+
+Exits with a clear error if the key is missing. Returns the breach list
+(name, domain, date, count, data classes) or `{"breached": false}` on a 404.
+
+### Shared repo workflow
+
+```bash
+osint repo status                  # clean, or changed files
+osint repo pull                    # fast-forward pull (never merges implicitly)
+osint repo push                    # commit local changes and push
+osint repo push --message "add evidence"
+```
+
+## Adding an adapter
+
+1. Create `src/osint/adapters/my_source.py`:
+
+```python
+from .base import BaseAdapter
+
+class MySourceAdapter(BaseAdapter):
+    name = "my-source"
+    category = "passive-api"
+
+    def fetch(self, query: str) -> dict:
+        return self.client.get("https://example.com/api", params={"q": query}).json()
+```
+
+2. Register it in `src/osint/adapters/__init__.py`:
+
+```python
+ADAPTERS = {a.name: a for a in (DnsAdapter, MySourceAdapter)}
+```
+
+3. Opt in in your config: `[ethics.sources] my-source = true`.
+
+The base class enforces the ethics gate and writes the audit entry before
+`fetch()` runs — no adapter can bypass either.
+
+## Ethics & compliance
+
+- `[ethics] enabled = true` (default) gates every source.
+- A source runs **only** if listed `true` in `[ethics.sources]` — explicit
+  per-source opt-in.
+- The gate is enforced in `BaseAdapter.run()`, not per-command, so no code
+  path can bypass it.
+- Audit log is **mandatory**: one JSONL entry per query (`query`,
+  `query-ok`, or `query-error`). Location is configurable, disabling is not.
+- API keys are never stored in the repo — they live in the OS keyring, or in
+  an env var named in the config (`[api_keys] name = "MY_API_KEY"`). The
+  config never holds a key value.
+
+## Tests
+
+```bash
+uv run pytest               # local tests only (default)
+uv run pytest -m internet   # tests that hit live APIs (skipped without keys)
+```
+
+Local tests use fakes, temp dirs, and `httpx.MockTransport` — no network, no
+real keychain, no real git remotes (a local bare repo stands in for one).
+Internet tests are marked `internet` and deselected by default.
+
+## JSON schema
+
+Case files are validated against `src/osint/schema/case.schema.json`
+(draft 2020-12) on load and on save. It is the interchange contract for
+teammates' case files.
+
+## Team workflow
+
+1. One git repo holds `cases/*.json` — clone it on each machine.
+2. Each teammate points their config at their clone:
+   `cases_repo = "~/osint-cases"`.
+3. Commit/push cases as you work. Merge conflicts are rare (one file per
+   case) but do resolve with `git` as usual.
+4. Audit logs stay local — they never go in the shared repo.
+
+## Layout
+
+```
+src/osint/
+├── cli.py              # typer app: config, case, repo, lookup
+├── config.py           # config loading + ethics gate defaults
+├── keys.py             # API key storage (OS keyring)
+├── repo.py             # git status/pull/push for the shared cases repo
+├── audit.py            # mandatory JSONL audit log
+├── case.py             # case model, JSON storage, schema validation
+├── report.py           # Jinja2 → Markdown
+├── adapters/
+│   ├── base.py         # BaseAdapter: ethics gate + audit + run()
+│   ├── example_dns.py  # example: passive DNS-over-HTTPS
+│   ├── breach_db.py    # breached-account check (HIBP)
+│   └── __init__.py     # registry
+└── schema/
+    └── case.schema.json
+tests/                  # local tests (default) + internet-marked tests
+```

@@ -1,0 +1,36 @@
+# SKILLS.md — skills for this project
+
+Project skills live in `.agents/skills/<name>/SKILL.md` and are discovered by
+the harness from this directory. This index lists what is available and when
+to use it.
+
+## osint-cli
+
+**When**: editing this repository, adding adapters, running lookups, or
+managing cases/reports.
+
+**Location**: `.agents/skills/osint-cli/SKILL.md`
+
+**Covers**: setup (`uv sync`), CLI commands, adding a new source adapter,
+API key storage, the shared repo git workflow, the ethics gate + audit
+logging, the case schema contract, and the local/internet test split.
+
+**Key rules**: never bypass `BaseAdapter.run()`; never disable the ethics
+gate or audit log; never commit secrets, audit logs, or case files.
+
+## How to add a skill
+
+1. Create `.agents/skills/<name>/SKILL.md` with frontmatter
+   (`name`, `description`, optional `license`/`metadata`).
+2. Put the routing description first — it determines when the harness loads
+   the skill.
+3. Keep supporting files (scripts, references) alongside the skill and use
+   relative paths from the skill directory.
+4. Add an entry to this index.
+
+## .gitignore conditions (summary)
+
+Ignored: bytecode/caches, build artifacts, virtual environments, local
+secrets (`.env`, `*.pem`, `*.key`), OS/editor noise. **Not ignored**:
+`uv.lock` (committed for reproducibility) and `.env.example` (committed
+exception). Full table in `AGENTS.md`.
