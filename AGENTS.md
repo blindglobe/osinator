@@ -102,6 +102,13 @@ in sync:
 - Update the `Last synced` line in both files when you change either.
 - Never close an issue in one file without closing it in the other.
 
+## Releases
+
+Tag every version bump. When the version changes (pyproject.toml,
+`__init__.py`, uv.lock), create an annotated tag `vX.Y.Z` on the version-bump
+commit, with a short message (e.g. `v0.1.1 — subdomain enumeration adapter`).
+Never tag without bumping the version.
+
 ## Team workflow
 
 1. One git repo holds `cases/*.json` — clone it per machine.
