@@ -481,3 +481,66 @@ def test_otx_live():
     result = adapter.run("https://example.com")
     assert result["type"] == "url"
     assert isinstance(result["validation"], list)
+
+
+SAMPLE_GITHUB_RESPONSE = {
+    "total_count": 2478729,
+    "incomplete_results": False,
+    "items": [
+        {
+            "full_name": "cli/cli",
+            "description": "GitHub CLI",
+            "stargazers_count": 70000,
+            "forks_count": 6000,
+            "open_issues_count": 800,
+            "language": "Go",
+            "html_url": "https://github.com/cli/cli",
+            "created_at": "2016-10-01T00:00:00Z",
+            "updated_at": "2026-11-01T00:00:00Z",
+        }
+    ],
+}
+
+
+def test_github_parsing(tmp_path):
+    cfg = _config(tmp_path, sources={"github": True})
+    adapter = adapters.get_adapter("github", cfg)
+
+    def handler(request):
+        assert "api.github.com" in str(request.url)
+        assert request.url.params["q"] == "cli"
+        return httpx.Response(200, json=SAMPLE_GITHUB_RESPONSE)
+
+    adapter.client = _mock_client(handler)
+    result = adapter.run("cli")
+    assert result["type"] == "repository"
+    assert result["query"] == "cli"
+    assert result["total_count"] == 2478729
+    assert result["incomplete_results"] is False
+    assert result["items"][0]["full_name"] == "cli/cli"
+    assert result["items"][0]["stargazers_count"] == 70000
+    assert result["items"][0]["language"] == "Go"
+
+
+def test_github_rejects_empty_query(tmp_path):
+    cfg = _config(tmp_path, sources={"github": True})
+    adapter = adapters.get_adapter("github", cfg)
+    with pytest.raises(ValueError, match="non-empty"):
+        adapter.run("   ")
+
+
+@pytest.mark.internet
+def test_github_live():
+    from osinator.config import Config, Ethics
+
+    cfg = Config(
+        path=Path("/tmp/x"),
+        cases_repo=None,
+        audit_log=Path("/tmp/x-audit.jsonl"),
+        ethics=Ethics(enabled=False),
+    )
+    adapter = adapters.get_adapter("github", cfg)
+    result = adapter.run("cli")
+    assert result["type"] == "repository"
+    assert result["total_count"] > 0
+    assert isinstance(result["items"], list)

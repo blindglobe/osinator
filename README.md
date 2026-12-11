@@ -187,6 +187,42 @@ Both require a full URL (`http://` or `https://`). `urlhaus` evidence shape:
 }
 ```
 
+### GitHub adapter
+
+`github` searches public repositories via the GitHub search API (free,
+read-only; no API key at low volume — unauthenticated requests are limited to
+10 req/min). Note: this searches repositories, not code — code search requires
+an authenticated token.
+
+```bash
+# edit config: [ethics.sources] github = true
+osinator lookup --source github --query cli --case <case-id>
+```
+
+Evidence shape:
+
+```json
+{
+  "query": "cli",
+  "type": "repository",
+  "total_count": 2478729,
+  "incomplete_results": false,
+  "items": [
+    {
+      "full_name": "cli/cli",
+      "description": "GitHub CLI",
+      "stargazers_count": 70000,
+      "forks_count": 6000,
+      "open_issues_count": 800,
+      "language": "Go",
+      "html_url": "https://github.com/cli/cli",
+      "created_at": "2016-10-01T00:00:00Z",
+      "updated_at": "2026-11-01T00:00:00Z"
+    }
+  ]
+}
+```
+
 ### Breach database adapter
 
 `breach-db` checks an account against HaveIBeenPwned's breached-account API.
@@ -335,6 +371,7 @@ src/osinator/
 │   ├── asn_geo.py      # IP geolocation/ASN via ipwho.is
 │   ├── urlhaus.py      # malicious-URL lookup (abuse.ch)
 │   ├── otx.py          # AlienVault OTX URL indicator lookup
+│   ├── github.py       # public repository search (GitHub)
 │   └── __init__.py     # registry
 └── schema/
     └── case.schema.json

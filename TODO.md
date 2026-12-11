@@ -17,9 +17,9 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - **Done since v0.1.0**: RDAP/WHOIS adapter (`bdd31c4`), rename
   osint → osinator (`2e0f72f`), certificate-transparency subdomain
   enumeration (`7f168bc`), ASN/geo lookup (`4e0e653`), threat-intel feeds
-  (URLhaus, OTX)
-- **In progress**: Epic 1 — Broaden collection (4 of 5 done)
-- **Next step**: Epic 1 — #5 GitHub/code-search adapter
+  (URLhaus, OTX) (`fcdc64a`), GitHub repo search
+- **In progress**: Epic 1 — Broaden collection (5 of 5 done — next: Epic 2 enrichment)
+- **Next step**: Epic 2 — entity extraction from free text (first enrichment item)
   (cap at 3–4 adapters before enrichment starts)
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
@@ -43,7 +43,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - ✅ Certificate-transparency subdomain enumeration
 - ✅ ASN/geo lookup
 - ✅ Threat-intel feeds (URLhaus, AlienVault OTX — free, read-only)
-- ⬜ GitHub/code-search adapter (public repos, no auth needed at low volume)
+- ✅ GitHub/code-search adapter (public repos, no auth needed at low volume)
 
 ## Epic 2 — Enrichment & analysis
 

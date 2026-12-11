@@ -7,6 +7,7 @@ from .asn_geo import AsnGeoAdapter
 from .base import BaseAdapter, EthicsViolation
 from .breach_db import BreachDbAdapter
 from .example_dns import DnsAdapter
+from .github import GithubAdapter
 from .otx import OtxAdapter
 from .rdap import RdapAdapter
 from .subdomains import SubdomainAdapter
@@ -22,6 +23,7 @@ ADAPTERS: dict[str, type[BaseAdapter]] = {
         AsnGeoAdapter,
         UrlhausAdapter,
         OtxAdapter,
+        GithubAdapter,
     )
 }
 

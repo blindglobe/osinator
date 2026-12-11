@@ -63,9 +63,12 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #5 — GitHub/code-search adapter
 **Labels**: epic, collection
-**Status**: open
+**Status**: closed
 **Description**: Public repo/code search at low volume, no auth.
-**Acceptance criteria**: adapter registered; ethics opt-in; local + internet tests
+**Acceptance criteria**:
+- [x] Adapter registered; ethics opt-in
+- [x] Local + internet tests
+- [x] README evidence shape
 
 ## Epic 2 — Enrichment & analysis
 
@@ -305,9 +308,9 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 - Shipped: v0.1.0 (`3e8e3d1`) — cases, adapters (DNS, RDAP, breach-db), Markdown
   reports, audit log, keyring storage, git workflow, tests
-- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`), certificate-transparency subdomain enumeration (`7f168bc`), ASN/geo lookup (`4e0e653`), threat-intel feeds (URLhaus, OTX)
-- In progress: Epic 1 — 4 of 5 done
-- Next step: #5 GitHub/code-search adapter
+- Done since: RDAP adapter (`bdd31c4`), rename osint → osinator (`2e0f72f`), certificate-transparency subdomain enumeration (`7f168bc`), ASN/geo lookup (`4e0e653`), threat-intel feeds (URLhaus, OTX) (`fcdc64a`), GitHub repo search
+- In progress: Epic 1 — 5 of 5 done; next: Epic 2 enrichment
+- Next step: Epic 2 — entity extraction from free text (#6)
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 
