@@ -3,6 +3,12 @@
 Single-person CLI for OSINT investigations, built to extend to small
 coordinated teams. Local-first, JSON-based, ethics-gated, fully audited.
 
+The main audience for this is me.  I have a few ideas for challenges
+where this will be very useful in support of "the good girls and
+guys". A secondary reason is to up-skill my mediocre python skills.  A
+third reason is to justify my OSINT experience.  a fourth reason is
+because learning is fun, and fun is important.
+
 ## What it does
 
 - **Cases** — named investigations stored as JSON files in a **separate
