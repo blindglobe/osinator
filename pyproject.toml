@@ -1,6 +1,6 @@
 [project]
 name = "osinator"
-version = "0.1.1"
+version = "0.1.2"
 description = "Single-person CLI for OSINT investigations, extensible to small teams"
 requires-python = ">=3.11"
 dependencies = [

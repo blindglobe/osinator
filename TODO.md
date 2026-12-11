@@ -11,11 +11,9 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Current status
 
-- **Shipped**: v0.1.1 (tagged `8ee0272`) — cases, adapters (passive DNS, RDAP,
-  subdomain enumeration), Markdown reports, audit log, keyring key storage,
-  git workflow
-- **Done since v0.1.1** (unreleased): ASN/geo lookup (`4e0e653`), threat-intel
-  feeds — URLhaus, OTX (`fcdc64a`), GitHub repo search (`90122f2`)
+- **Shipped**: v0.1.2 (tagged `v0.1.2`) — cases, adapters (passive DNS, RDAP,
+  subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), Markdown reports,
+  audit log, keyring key storage, git workflow
 - **Tests**: 46 local + 8 internet-marked (local tests are the gate)
 - **In progress**: Epic 1 — Broaden collection (5 of 5 done — next: Epic 2 enrichment)
 - **Next step**: Epic 2 — entity extraction from free text (first enrichment item)
