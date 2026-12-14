@@ -154,7 +154,7 @@ def case_entities(
     case = case_mod.load_case(case_id, cfg.cases_repo)
     entities = normalize_mod.entities_for_case(case)
     if json_output:
-        console.print(json.dumps(entities, indent=2))
+        console.print(json.dumps(entities, indent=2), markup=False)
         return
     if not entities:
         console.print("[yellow]No entities found in evidence.[/yellow]")
@@ -193,7 +193,7 @@ def case_provenance(
     doc = provenance_mod.build_provenance_doc(case_id, entities)
     stored = provenance_mod.save_provenance(doc, cfg.provenance_dir)
     if json_output:
-        console.print(json.dumps(doc, indent=2))
+        console.print(json.dumps(doc, indent=2), markup=False)
         return
     if not doc["entities"]:
         console.print("[yellow]No entities found in evidence.[/yellow]")
@@ -232,7 +232,7 @@ def case_timeline(
     case = case_mod.load_case(case_id, cfg.cases_repo)
     entries = timeline_mod.timeline_for_case(case)
     if json_output:
-        console.print(json.dumps(entries, indent=2))
+        console.print(json.dumps(entries, indent=2), markup=False)
         return
     if not entries:
         console.print("[yellow]No evidence recorded.[/yellow]")
@@ -270,7 +270,7 @@ def case_graph(
         output.write_text(text)
         console.print(f"[green]Wrote[/green] {output}")
     else:
-        console.print(text)
+        console.print(text, markup=False)
 
 
 @repo_app.command("status")
@@ -343,7 +343,7 @@ def lookup(
         case_mod.save_case(case, cfg.cases_repo)
         console.print(f"[green]Evidence attached to case[/green] {case_id}")
 
-    console.print(json.dumps(result, indent=2))
+    console.print(json.dumps(result, indent=2), markup=False)
 
 
 @app.command("extract")
@@ -371,7 +371,7 @@ def extract(
 
     result = extract_mod.extract_entities(text)
     if json_output:
-        console.print(json.dumps(result, indent=2))
+        console.print(json.dumps(result, indent=2), markup=False)
         return
     for key in ("emails", "domains", "urls", "ips"):
         items = result[key]
