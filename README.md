@@ -387,6 +387,24 @@ osinator case timeline <case_id>          # table
 osinator case timeline <case_id> --json   # machine-readable
 ```
 
+## Graph export
+
+`osinator case graph <case_id>` exports the case's graph — entities →
+evidence → sources — derived from the case file, never stored.
+
+```bash
+osinator case graph <case_id>                      # DOT to stdout
+osinator case graph <case_id> --format json        # JSON to stdout
+osinator case graph <case_id> --output graph.dot   # DOT to a file
+```
+
+Nodes: `entity:<type>:<value>` (kind: entity), `evidence:<index>` (kind:
+evidence), `source:<name>` (kind: source). Edges: entity → evidence
+(`found-in`, with the extraction context) and evidence → source
+(`produced-by`). Output is deterministic — nodes are sorted (entities by
+type/value, evidence by index, sources alphabetically) and edges by
+(from, to, kind).
+
 ## Audit log
 
 Every outbound query is logged to a local-only JSONL file — mandatory, never
@@ -506,6 +524,7 @@ src/osinator/
 ├── normalize.py        # normalization/dedup of evidence (with provenance)
 ├── provenance.py       # provenance model storage (local sidecar)
 ├── timeline.py         # chronological evidence view
+├── graph.py            # entities → evidence → sources graph export (JSON/DOT)
 ├── case.py             # case model, JSON storage, schema validation
 ├── report.py           # Jinja2 → Markdown
 ├── adapters/

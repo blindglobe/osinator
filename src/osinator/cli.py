@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
+from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, graph as graph_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
 
 app = typer.Typer(help="Single-person CLI for OSINT investigations.", no_args_is_help=True)
 console = Console()
@@ -245,6 +245,32 @@ def case_timeline(
     for e in entries:
         t.add_row(str(e["index"]), e["fetched_at"], e["source"], e["query"])
     console.print(t)
+
+
+@case_app.command("graph")
+def case_graph(
+    case_id: str,
+    format: str = typer.Option("dot", "--format", help="Output format: dot or json"),
+    output: Optional[Path] = typer.Option(None, "--output", help="Write to a file instead of stdout"),
+):
+    """Export the case's graph: entities → evidence → sources (derived, not stored)."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    graph = graph_mod.graph_for_case(case)
+    fmt = format.lower()
+    if fmt == "dot":
+        text = graph_mod.to_dot(graph)
+    elif fmt == "json":
+        text = json.dumps(graph, indent=2)
+    else:
+        console.print(f"[red]Unknown format:[/red] {format!r} (expected 'dot' or 'json')")
+        raise typer.Exit(1)
+    if output is not None:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(text)
+        console.print(f"[green]Wrote[/green] {output}")
+    else:
+        console.print(text)
 
 
 @repo_app.command("status")

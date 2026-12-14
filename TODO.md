@@ -17,9 +17,10 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   (`osinator case entities`), confidence scoring
   (`osinator case provenance`), timeline view (`osinator case timeline`),
   Markdown reports, audit log, keyring key storage, git workflow
-- **Tests**: 106 local + 8 internet-marked (local tests are the gate)
-- **In progress**: Epic 2 — Enrichment & analysis (4 of 5 done)
-- **Next step**: Epic 2 — #10 graph export (JSON/DOT)
+- **Done since v0.1.4** (unreleased): graph export (`osinator case graph`)
+- **Tests**: 113 local + 8 internet-marked (local tests are the gate)
+- **In progress**: Epic 2 — Enrichment & analysis (5 of 5 done — Epic 2 complete)
+- **Next step**: Epic 3 — Case UX & storage (#11 case search/filter)
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -50,7 +51,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - ✅ Normalization/dedup of evidence (same entity across sources → one entity with provenance)
 - ✅ Confidence/provenance scoring per finding
 - ✅ Timeline view of a case (chronological evidence)
-- ⬜ Graph export (JSON/DOT) — entities → evidence → sources
+- ✅ Graph export (JSON/DOT) — entities → evidence → sources
 
 ## Epic 3 — Case UX & storage
 
