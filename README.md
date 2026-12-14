@@ -302,8 +302,78 @@ Normalization rules:
 - **ips**: canonical form via `ipaddress` (IPv6 compressed, IPv4 dotted quad)
 
 Entities merge on (type, normalized value); raw variants and provenance
-(source, query, fetched_at) are kept. Known limitation: extraction and
-normalization are heuristics — results are candidates for human review.
+are kept. Known limitation: extraction and normalization are heuristics —
+results are candidates for human review.
+
+## Provenance model
+
+`osinator case provenance <case_id>` builds the provenance model for a case:
+the merged entity list with structured provenance records, stored as a
+local-only sidecar — never in the shared cases repo, same discipline as the
+audit log. The case file itself is unchanged (the schema is not modified).
+
+```bash
+osinator case provenance <case_id>          # table + stored path
+osinator case provenance <case_id> --json   # machine-readable document
+```
+
+Each provenance record is built and validated by
+`provenance.structured_record()`:
+
+- `source` — adapter name (as recorded in the case evidence)
+- `query` — the query that produced the evidence
+- `fetched_at` — ISO-8601, canonicalized to UTC
+- `evidence_index` — position of the evidence item in the case file
+- `extraction` — `"query"` or `"data"` — which half of the evidence produced
+  the entity
+
+**Merge key**: `(type, normalized value)` — via `normalize.merge_key()`.
+Provenance is a set of distinct records, one per
+`(source, query, fetched_at, evidence_index, extraction)`, so distinct
+evidence items never collapse into one record. Distinct-source
+corroboration is **computed** from the provenance list
+(`provenance.corroboration(entity)`), never stored — so the merge key never
+has to change when confidence scoring (#8) lands.
+
+Provenance is stored in `$XDG_STATE_HOME/osinator/provenance/<case_id>.json`
+(override with the `provenance_dir` config key). The stored document is
+rebuilt on demand and can be regenerated at any time; it is never the source
+of truth.
+
+Storage is deliberately local-only and derived. A structured record
+references the evidence item by index; a content hash (sha256 of the
+canonical evidence JSON) is the natural upgrade when integrity work
+(Epic 10) lands.
+
+## Confidence scoring
+
+`osinator case provenance <case_id>` scores each finding (a merged entity) by
+source trust + consistency — computed live, never stored in the sidecar.
+
+**Source trust tiers** (`provenance.SOURCE_TIERS`; unknown sources → low 0.3):
+
+| Tier | Sources |
+|---|---|
+| high (0.9) | `rdap`, `asn-geo` — authoritative registries / geo |
+| medium (0.6) | `dns`, `subdomains`, `github`, `urlhaus`, `otx`, `breach-db` — passive observation / corroborating signals |
+| low (0.3) | anything else (unknown source) |
+
+**Formula** (`provenance.score_entity()`):
+
+```
+trust       = max tier across the finding's provenance records
+distinct    = distinct source count (corroboration)
+data_factor = 1.0 if any record was extracted from evidence data
+              0.5 if the entity only appears in query text
+score       = min(1.0, trust * data_factor + 0.1 * (distinct - 1))
+```
+
+Query-text-only findings are capped by the data factor — the query is often
+the case target, not evidence. A finding is as strong as its strongest
+supporting source (never an average), and each additional independent source
+adds +0.1, capped at 1.0.
+
+**Bands**: high ≥ 0.8 · medium ≥ 0.5 · low < 0.5.
 
 ## Audit log
 
@@ -422,6 +492,7 @@ src/osinator/
 ├── audit.py            # mandatory JSONL audit log
 ├── extract.py          # entity extraction from free text (emails, domains, URLs, IPs)
 ├── normalize.py        # normalization/dedup of evidence (with provenance)
+├── provenance.py       # provenance model storage (local sidecar)
 ├── case.py             # case model, JSON storage, schema validation
 ├── report.py           # Jinja2 → Markdown
 ├── adapters/

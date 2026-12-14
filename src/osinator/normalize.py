@@ -99,6 +99,17 @@ _TYPE_ALIASES = {
 }
 
 
+def merge_key(entity_type: str, value: str) -> tuple[str, str]:
+    """Canonical merge key for an entity: (type, normalized value).
+
+    Deliberately narrow: provenance is a set of distinct records (one per
+    source/query/fetched_at/evidence_index/extraction), and distinct-source
+    corroboration is computed from the provenance list — never stored — so
+    the merge key never has to change when confidence scoring (#8) lands.
+    """
+    return (entity_type, value)
+
+
 def normalize_entity(entity_type: str, value: str) -> tuple[str, str]:
     """Normalize one entity. Returns (canonical type, normalized value)."""
     key = (entity_type or "").strip().lower()
@@ -111,31 +122,38 @@ def normalize_entity(entity_type: str, value: str) -> tuple[str, str]:
 def collect_candidates(case: dict) -> list[dict]:
     """Extract raw entity candidates from a case's evidence.
 
-    Each candidate: {type, value, source, query, fetched_at}. The query is
-    included as text because it is itself often an entity (e.g. a domain
-    query). Evidence data is dumped to JSON for the extractor — a generic,
-    adapter-agnostic approach; extraction is a candidate heuristic.
+    Each candidate: {type, value, raw, source, query, fetched_at,
+    evidence_index, extraction}. The query is included as text because it is
+    itself often an entity (e.g. a domain query). Query text and evidence
+    data are extracted separately so a candidate can record which one
+    produced it (extraction: "query" | "data"). Evidence data is dumped to
+    JSON for the extractor — a generic, adapter-agnostic approach; extraction
+    is a candidate heuristic.
     """
     candidates: list[dict] = []
-    for ev in case.get("evidence", []):
-        text = ev.get("query", "") + "\n" + json.dumps(ev.get("data", {}), sort_keys=True)
-        extracted = extract_mod.extract_entities(text)
-        for entity_type, key in (("email", "emails"), ("domain", "domains"), ("url", "urls"), ("ip", "ips")):
-            for raw in extracted[key]:
-                try:
-                    canon, value = normalize_entity(entity_type, raw)
-                except ValueError:
-                    continue
-                candidates.append(
-                    {
-                        "type": canon,
-                        "value": value,
-                        "raw": raw,
-                        "source": ev.get("source", ""),
-                        "query": ev.get("query", ""),
-                        "fetched_at": ev.get("fetched_at", ""),
-                    }
-                )
+    for index, ev in enumerate(case.get("evidence", [])):
+        query = ev.get("query", "")
+        data_text = json.dumps(ev.get("data", {}), sort_keys=True)
+        for extraction, text in (("query", query), ("data", data_text)):
+            extracted = extract_mod.extract_entities(text)
+            for entity_type, key in (("email", "emails"), ("domain", "domains"), ("url", "urls"), ("ip", "ips")):
+                for raw in extracted[key]:
+                    try:
+                        canon, value = normalize_entity(entity_type, raw)
+                    except ValueError:
+                        continue
+                    candidates.append(
+                        {
+                            "type": canon,
+                            "value": value,
+                            "raw": raw,
+                            "source": ev.get("source", ""),
+                            "query": query,
+                            "fetched_at": ev.get("fetched_at", ""),
+                            "evidence_index": index,
+                            "extraction": extraction,
+                        }
+                    )
     return candidates
 
 
@@ -143,22 +161,30 @@ def dedup_entities(candidates: list[dict]) -> list[dict]:
     """Merge candidates into one entity per (type, normalized value).
 
     Each merged entity: {type, value, variants (sorted raw values seen),
-    provenance (list of {source, query, fetched_at}, deduplicated)}.
+    provenance (list of {source, query, fetched_at, evidence_index,
+    extraction}, deduplicated)}. Provenance records are kept per distinct
+    evidence item and extraction context — two evidence items with the same
+    source/query/fetched_at never collapse into one record.
     """
     merged: dict[tuple[str, str], dict] = {}
     for c in candidates:
-        key = (c["type"], c["value"])
+        key = merge_key(c["type"], c["value"])
         entry = merged.get(key)
         if entry is None:
             entry = {"type": c["type"], "value": c["value"], "variants": set(), "provenance": [], "_prov_keys": set()}
             merged[key] = entry
         entry["variants"].add(c["raw"])
-        prov_key = (c["source"], c["query"], c["fetched_at"])
+        prov = {
+            "source": c.get("source", ""),
+            "query": c.get("query", ""),
+            "fetched_at": c.get("fetched_at", ""),
+            "evidence_index": c.get("evidence_index"),
+            "extraction": c.get("extraction", "data"),
+        }
+        prov_key = (prov["source"], prov["query"], prov["fetched_at"], prov["evidence_index"], prov["extraction"])
         if prov_key not in entry["_prov_keys"]:
             entry["_prov_keys"].add(prov_key)
-            entry["provenance"].append(
-                {"source": c["source"], "query": c["query"], "fetched_at": c["fetched_at"]}
-            )
+            entry["provenance"].append(prov)
     out = []
     for entry in merged.values():
         out.append(
@@ -167,7 +193,8 @@ def dedup_entities(candidates: list[dict]) -> list[dict]:
                 "value": entry["value"],
                 "variants": sorted(entry["variants"]),
                 "provenance": sorted(
-                    entry["provenance"], key=lambda p: (p["source"], p["query"], p["fetched_at"])
+                    entry["provenance"],
+                    key=lambda p: (p["source"], p["query"], p["fetched_at"], str(p["evidence_index"]), p["extraction"]),
                 ),
             }
         )

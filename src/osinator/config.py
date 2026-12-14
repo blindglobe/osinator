@@ -29,6 +29,12 @@ def default_audit_log() -> Path:
     return base / APP_NAME / "audit.jsonl"
 
 
+def default_provenance_dir() -> Path:
+    xdg = os.environ.get("XDG_STATE_HOME")
+    base = Path(xdg) if xdg else Path.home() / ".local" / "state"
+    return base / APP_NAME / "provenance"
+
+
 @dataclass
 class Ethics:
     enabled: bool = True
@@ -40,6 +46,7 @@ class Config:
     path: Path
     cases_repo: Path | None = None
     audit_log: Path = field(default_factory=default_audit_log)
+    provenance_dir: Path = field(default_factory=default_provenance_dir)
     ethics: Ethics = field(default_factory=Ethics)
     api_keys: dict[str, str] = field(default_factory=dict)  # name -> env var name
 
@@ -67,11 +74,13 @@ def load(path: Path | None = None) -> Config:
 
     cases_repo = data.get("cases_repo")
     audit = data.get("audit_log")
+    provenance = data.get("provenance_dir")
 
     return Config(
         path=p,
         cases_repo=Path(cases_repo).expanduser() if cases_repo else None,
         audit_log=Path(audit).expanduser() if audit else default_audit_log(),
+        provenance_dir=Path(provenance).expanduser() if provenance else default_provenance_dir(),
         ethics=ethics,
         api_keys=dict(data.get("api_keys", {})),
     )
@@ -85,6 +94,9 @@ cases_repo = "/path/to/osinator-cases"
 
 # Audit log (mandatory, local-only). Override to relocate.
 # audit_log = "/path/to/audit.jsonl"
+
+# Provenance model sidecar (local-only, derived data — rebuilt on demand).
+# provenance_dir = "/path/to/provenance"
 
 [ethics]
 enabled = true

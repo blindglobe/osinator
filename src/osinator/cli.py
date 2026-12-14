@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, keys, normalize as normalize_mod, repo as repo_mod, report as report_mod
+from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod
 
 app = typer.Typer(help="Single-person CLI for OSINT investigations.", no_args_is_help=True)
 console = Console()
@@ -56,6 +56,7 @@ def config_show():
     t.add_row("path", str(cfg.path))
     t.add_row("cases_repo", str(cfg.cases_repo))
     t.add_row("audit_log", str(cfg.audit_log))
+    t.add_row("provenance_dir", str(cfg.provenance_dir))
     t.add_row("ethics.enabled", str(cfg.ethics.enabled))
     t.add_row("ethics.sources", json.dumps(cfg.ethics.sources))
     t.add_row("api_keys", json.dumps(cfg.api_keys))
@@ -170,7 +171,55 @@ def case_entities(
     for e in entities:
         console.print(f"[bold]{e['type']}: {e['value']}[/bold]")
         for p in e["provenance"]:
-            console.print(f"  <- {p['source']} (query: {p['query']}, fetched: {p['fetched_at']})")
+            console.print(
+                f"  <- {p['source']} (query: {p['query']}, fetched: {p['fetched_at']}, "
+                f"evidence #{p['evidence_index']}, extraction: {p['extraction']})"
+            )
+
+
+@case_app.command("provenance")
+def case_provenance(
+    case_id: str,
+    json_output: bool = typer.Option(False, "--json", help="Print machine-readable JSON"),
+):
+    """Build, store, and show the provenance model for a case.
+
+    Derived from the case's evidence; stored as a local-only sidecar (never
+    in the shared cases repo).
+    """
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    entities = provenance_mod.build_provenance(case)
+    doc = provenance_mod.build_provenance_doc(case_id, entities)
+    stored = provenance_mod.save_provenance(doc, cfg.provenance_dir)
+    if json_output:
+        console.print(json.dumps(doc, indent=2))
+        return
+    if not doc["entities"]:
+        console.print("[yellow]No entities found in evidence.[/yellow]")
+        return
+    t = Table(title=f"Provenance — case {case_id}")
+    t.add_column("type")
+    t.add_column("value")
+    t.add_column("variants", justify="right")
+    t.add_column("sources")
+    t.add_column("records", justify="right")
+    t.add_column("score", justify="right")
+    t.add_column("band")
+    for e in doc["entities"]:
+        sources = sorted({p["source"] for p in e["provenance"]})
+        sc = provenance_mod.score_entity(e)
+        t.add_row(
+            e["type"],
+            e["value"],
+            str(len(e["variants"])),
+            ", ".join(sources),
+            str(len(e["provenance"])),
+            f"{sc['score']:.2f}",
+            sc["band"],
+        )
+    console.print(t)
+    console.print(f"[dim]Stored[/dim] {stored}")
 
 
 @repo_app.command("status")
