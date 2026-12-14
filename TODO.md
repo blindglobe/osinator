@@ -11,13 +11,12 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Current status
 
-- **Shipped**: v0.1.3 (tagged `v0.1.3`) — cases, adapters (passive DNS, RDAP,
+- **Shipped**: v0.1.4 (tagged `v0.1.4`) — cases, adapters (passive DNS, RDAP,
   subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
-  (`osinator case provenance`), Markdown reports, audit log, keyring key
-  storage, git workflow
-- **Done since v0.1.3** (unreleased): timeline view (`osinator case timeline`)
+  (`osinator case provenance`), timeline view (`osinator case timeline`),
+  Markdown reports, audit log, keyring key storage, git workflow
 - **Tests**: 106 local + 8 internet-marked (local tests are the gate)
 - **In progress**: Epic 2 — Enrichment & analysis (4 of 5 done)
 - **Next step**: Epic 2 — #10 graph export (JSON/DOT)
