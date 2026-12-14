@@ -98,9 +98,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #9 — Timeline view
 **Labels**: epic, analysis
-**Status**: open
+**Status**: closed
 **Description**: Chronological evidence view per case.
-**Acceptance criteria**: `osinator case timeline <id>`; derived from evidence (not stored)
+**Acceptance criteria**:
+- [x] `osinator case timeline <id>` (table + `--json`)
+- [x] Derived from evidence (not stored) — tests/test_timeline.py
 
 ### #10 — Graph export (JSON/DOT)
 **Labels**: epic, analysis
@@ -350,9 +352,10 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   (`osinator case entities`), confidence scoring
   (`osinator case provenance`), Markdown reports, audit log, keyring storage,
   git workflow
-- Tests: 99 local + 8 internet-marked (local tests are the gate)
-- In progress: Epic 2 — Enrichment & analysis (3 of 5 done)
-- Next step: Epic 2 — #9 timeline view
+- Done since v0.1.3 (unreleased): timeline view (`osinator case timeline`)
+- Tests: 106 local + 8 internet-marked (local tests are the gate)
+- In progress: Epic 2 — Enrichment & analysis (4 of 5 done)
+- Next step: Epic 2 — #10 graph export (JSON/DOT)
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

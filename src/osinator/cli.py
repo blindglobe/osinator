@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod
+from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
 
 app = typer.Typer(help="Single-person CLI for OSINT investigations.", no_args_is_help=True)
 console = Console()
@@ -220,6 +220,31 @@ def case_provenance(
         )
     console.print(t)
     console.print(f"[dim]Stored[/dim] {stored}")
+
+
+@case_app.command("timeline")
+def case_timeline(
+    case_id: str,
+    json_output: bool = typer.Option(False, "--json", help="Print machine-readable JSON"),
+):
+    """Show the case's evidence in chronological order (derived, not stored)."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    entries = timeline_mod.timeline_for_case(case)
+    if json_output:
+        console.print(json.dumps(entries, indent=2))
+        return
+    if not entries:
+        console.print("[yellow]No evidence recorded.[/yellow]")
+        return
+    t = Table(title=f"Timeline — case {case_id}")
+    t.add_column("#", justify="right")
+    t.add_column("fetched_at")
+    t.add_column("source")
+    t.add_column("query")
+    for e in entries:
+        t.add_row(str(e["index"]), e["fetched_at"], e["source"], e["query"])
+    console.print(t)
 
 
 @repo_app.command("status")

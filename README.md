@@ -375,6 +375,18 @@ adds +0.1, capped at 1.0.
 
 **Bands**: high ≥ 0.8 · medium ≥ 0.5 · low < 0.5.
 
+## Timeline view
+
+`osinator case timeline <case_id>` shows the case's evidence in chronological
+order — derived from the case file, never stored. Entries are sorted by
+`fetched_at` (UTC instant); entries with an unparseable timestamp are kept
+at the end, in original order. The original evidence index is preserved.
+
+```bash
+osinator case timeline <case_id>          # table
+osinator case timeline <case_id> --json   # machine-readable
+```
+
 ## Audit log
 
 Every outbound query is logged to a local-only JSONL file — mandatory, never
@@ -493,6 +505,7 @@ src/osinator/
 ├── extract.py          # entity extraction from free text (emails, domains, URLs, IPs)
 ├── normalize.py        # normalization/dedup of evidence (with provenance)
 ├── provenance.py       # provenance model storage (local sidecar)
+├── timeline.py         # chronological evidence view
 ├── case.py             # case model, JSON storage, schema validation
 ├── report.py           # Jinja2 → Markdown
 ├── adapters/
