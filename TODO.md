@@ -5,20 +5,21 @@ Status legend: `⬜` not started · `🟡` in progress · `✅` done
 Keep this file and `ISSUES.md` in sync — every item added, changed, or
 completed in one must be reflected in the other. See AGENTS.md → "Backlog sync".
 
-**Last synced**: 2026-12-11
+**Last synced**: 2026-12-14
 
 ---
 
 ## Current status
 
-- **Shipped**: v0.1.2 (tagged `v0.1.2`) — cases, adapters (passive DNS, RDAP,
-  subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), Markdown reports,
-  audit log, keyring key storage, git workflow
-- **Done since v0.1.2** (unreleased): entity extraction (`osinator extract`),
-  normalization/dedup of evidence (`osinator case entities`)
-- **Tests**: 74 local + 8 internet-marked (local tests are the gate)
-- **In progress**: Epic 2 — Enrichment & analysis (2 of 5 done)
-- **Next step**: Epic 2 — #8 confidence/provenance scoring per finding
+- **Shipped**: v0.1.3 (tagged `v0.1.3`) — cases, adapters (passive DNS, RDAP,
+  subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
+  (`osinator extract`), normalization/dedup of evidence
+  (`osinator case entities`), confidence scoring
+  (`osinator case provenance`), Markdown reports, audit log, keyring key
+  storage, git workflow
+- **Tests**: 99 local + 8 internet-marked (local tests are the gate)
+- **In progress**: Epic 2 — Enrichment & analysis (3 of 5 done)
+- **Next step**: Epic 2 — #9 timeline view
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -47,7 +48,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 - ✅ Entity extraction from free text (emails, domains, URLs, IPs)
 - ✅ Normalization/dedup of evidence (same entity across sources → one entity with provenance)
-- ⬜ Confidence/provenance scoring per finding
+- ✅ Confidence/provenance scoring per finding
 - ⬜ Timeline view of a case (chronological evidence)
 - ⬜ Graph export (JSON/DOT) — entities → evidence → sources
 

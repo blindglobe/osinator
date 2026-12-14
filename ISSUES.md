@@ -4,7 +4,7 @@ Mirror of `TODO.md` — **keep in sync**. Every issue here must exist in TODO.md
 and vice versa; status changes must propagate both ways. See AGENTS.md →
 "Backlog sync".
 
-**Last synced**: 2026-12-11
+**Last synced**: 2026-12-14
 
 ---
 
@@ -90,9 +90,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #8 — Confidence/provenance scoring
 **Labels**: epic, analysis
-**Status**: open
+**Status**: closed
 **Description**: Score each finding by source trust + consistency.
-**Acceptance criteria**: scoring rules documented; tests
+**Acceptance criteria**:
+- [x] Scoring rules documented (README + provenance.py docstring)
+- [x] Tests (tests/test_provenance.py — tiers, formula, bands, corroboration)
 
 ### #9 — Timeline view
 **Labels**: epic, analysis
@@ -342,14 +344,15 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ## Current status
 
-- Shipped: v0.1.2 (tagged `v0.1.2`) — cases, adapters (DNS, RDAP, subdomain
-  enumeration, ASN/geo, URLhaus, OTX, GitHub), Markdown reports, audit log,
-  keyring storage, git workflow
-- Done since v0.1.2 (unreleased): entity extraction (`osinator extract`),
-  normalization/dedup of evidence (`osinator case entities`)
-- Tests: 74 local + 8 internet-marked (local tests are the gate)
-- In progress: Epic 2 — Enrichment & analysis (2 of 5 done)
-- Next step: Epic 2 — #8 confidence/provenance scoring per finding
+- Shipped: v0.1.3 (tagged `v0.1.3`) — cases, adapters (DNS, RDAP, subdomain
+  enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
+  (`osinator extract`), normalization/dedup of evidence
+  (`osinator case entities`), confidence scoring
+  (`osinator case provenance`), Markdown reports, audit log, keyring storage,
+  git workflow
+- Tests: 99 local + 8 internet-marked (local tests are the gate)
+- In progress: Epic 2 — Enrichment & analysis (3 of 5 done)
+- Next step: Epic 2 — #9 timeline view
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 
