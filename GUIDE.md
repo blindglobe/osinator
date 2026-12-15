@@ -74,6 +74,18 @@ one.
 A config pointed at that repo (`cases_repo = "<tmp>/cases"`) is all the tool
 needs.
 
+### Command-line equivalent
+
+The same throwaway repo is available from the CLI:
+
+```bash
+osinator example-cases                 # creates /tmp/osinator-examples (git repo, example cases)
+OSINATOR_CONFIG=/tmp/osinator-examples.toml osinator case list
+osinator example-cases --clean          # removes the repo, config, and audit log
+```
+
+`--path` chooses a different location; it refuses to overwrite an existing repo.
+
 ## 4. A worked example: "Acme investigation"
 
 Every step below is what `tests/test_examples.py` runs. Use the same flow for

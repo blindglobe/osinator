@@ -435,3 +435,29 @@ def test_case_import_conflict_exits(tmp_path):
     result = runner.invoke(app, ["case", "import", str(bundle)], env=env)
     assert result.exit_code == 1
     assert "already exists" in result.output
+
+
+def test_example_cases_creates_and_cleans(tmp_path):
+    target = tmp_path / "examples"
+    result = runner.invoke(app, ["example-cases", "--path", str(target)])
+    assert result.exit_code == 0
+    assert (target / ".git").exists()
+    assert (target / "cases").exists()
+    assert (target / "attachments").exists()
+    cfg = target.with_name(target.name + ".toml")
+    assert cfg.exists()
+    assert "cases_repo" in cfg.read_text()
+
+    result = runner.invoke(app, ["example-cases", "--clean", "--path", str(target)])
+    assert result.exit_code == 0
+    assert not target.exists()
+    assert not cfg.exists()
+
+
+def test_example_cases_refuses_to_overwrite(tmp_path):
+    target = tmp_path / "examples"
+    result = runner.invoke(app, ["example-cases", "--path", str(target)])
+    assert result.exit_code == 0
+    result = runner.invoke(app, ["example-cases", "--path", str(target)])
+    assert result.exit_code == 1
+    assert "already exists" in result.output

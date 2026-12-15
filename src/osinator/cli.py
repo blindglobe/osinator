@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import __version__, adapters, case as case_mod, config as config_mod, extract as extract_mod, graph as graph_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
+from . import __version__, adapters, case as case_mod, config as config_mod, examples as examples_mod, extract as extract_mod, graph as graph_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
 
 app = typer.Typer(
     help=f"Single-person CLI for OSINT investigations. v{__version__}",
@@ -480,6 +480,31 @@ def repo_push(
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(1)
     console.print(f"[green]Pushed:[/green] {result}")
+
+
+@app.command("example-cases")
+def example_cases(
+    clean: bool = typer.Option(False, "--clean", help="Remove the example repo and its config"),
+    path: Optional[Path] = typer.Option(None, "--path", help="Where to create the repo (default: /tmp/osinator-examples)"),
+):
+    """Create a throwaway git cases repo in /tmp with example cases."""
+    target = path or examples_mod.DEFAULT_REPO
+    if clean:
+        if examples_mod.clean_example_repo(target):
+            console.print(f"[green]Removed[/green] {target}")
+        else:
+            console.print(f"[yellow]No example repo at[/yellow] {target}")
+        return
+    try:
+        examples_mod.create_example_repo(target)
+    except FileExistsError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    cfg = examples_mod.example_config_path(target)
+    console.print(f"[green]Created[/green] example cases repo at {target}")
+    console.print(f"Config: {cfg}")
+    console.print(f"Use it with: OSINATOR_CONFIG={cfg} osinator case list")
+    console.print("Clean up with: osinator example-cases --clean")
 
 
 @app.command("version")
