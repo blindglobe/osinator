@@ -176,6 +176,32 @@ log is local-only, never in the shared cases repo, and never disableable.
 Cases live in a separate git repo shared with your team. Pulls are
 fast-forward only; never merges or rebases implicitly.
 
+### 7.1 Making the cases repo a git repo (first time)
+
+A config that points at a plain directory is not a shared repo yet — it has
+no history and no remote. To make one properly:
+
+```bash
+cd ~/osinator-cases                 # the directory your config points at
+git init
+git add .                           # includes cases/*.json
+git commit -m "init: cases repo"
+```
+
+Then create a remote (e.g. `git remote add origin <your-remote>`) and
+`git push -u origin main` — or clone an existing team repo instead of
+creating one:
+
+```bash
+git clone <your-remote> ~/osinator-cases
+```
+
+Point `cases_repo` in the config at the clone (`~/osinator-cases`), one clone
+per machine, and commit/push cases as you work. One file per case keeps
+merges clean. Audit logs never go in this repo — they stay local.
+
+### 7.2 Using the repo
+
 ```bash
 osinator repo status
 osinator repo pull

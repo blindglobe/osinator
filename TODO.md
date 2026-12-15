@@ -11,16 +11,17 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Current status
 
-- **Shipped**: v0.1.5 (tagged `v0.1.5`) — cases, adapters (passive DNS, RDAP,
+- **Shipped**: v0.1.9 (tagged `v0.1.9`) — cases, adapters (passive DNS, RDAP,
   subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
   (`osinator case provenance`), timeline view (`osinator case timeline`),
   graph export (`osinator case graph`), Markdown reports, audit log, keyring
-  key storage, git workflow
-- **Tests**: 113 local + 8 internet-marked (local tests are the gate)
-- **In progress**: Epic 2 — Enrichment & analysis (5 of 5 done — Epic 2 complete)
-- **Next step**: Epic 3 complete — Epic 4 (reporting) or #29 (CI) next
+  key storage, git workflow, case search/filter, notes, tags/status, raw
+  evidence attachments, export/import, example-cases command
+- **Tests**: 147 local + 8 internet-marked (local tests are the gate)
+- **In progress**: Epic 7 — Quality & distribution (Epics 1–3 complete)
+- **Next step**: #33 (`osinator doctor`), then #29 (CI test matrix + lint + mypy)
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
