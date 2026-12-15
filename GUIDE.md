@@ -200,6 +200,11 @@ Point `cases_repo` in the config at the clone (`~/osinator-cases`), one clone
 per machine, and commit/push cases as you work. One file per case keeps
 merges clean. Audit logs never go in this repo — they stay local.
 
+> **Automation deferred.** This setup is manual today. `osinator doctor` will
+> fail the "cases repo is a git repository" check until you do it — that is
+> expected. Automating it (`osinator repo init` or similar) is tracked as
+> backlog item #48.
+
 ### 7.2 Using the repo
 
 ```bash

@@ -278,6 +278,15 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 - [x] Exits 1 on hard failure (missing repo, not a git repo, unparseable config); warns on soft issues
 - [x] Tests (fail on missing repo, fail on non-git repo, pass on valid setup, ethics-disabled warning)
 
+### #48 — Automate cases repo setup
+**Labels**: epic, quality
+**Status**: open
+**Description**: Automate the manual git-init/remote-wiring of the cases repo (see GUIDE.md §7.1) — `osinator repo init` or similar.
+**Acceptance criteria**:
+- [ ] Command/flow that initializes the cases repo as a git repo and wires a remote
+- [ ] `osinator doctor` passes after the command runs
+- [ ] Docs updated; tests
+
 ## Epic 8 — Local LLM interface
 
 ### #34 — LLM as registered adapter

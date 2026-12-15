@@ -92,6 +92,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - ⬜ Man page / richer `--help`
 - ⬜ Versioned releases + PyPI publishing
 - ✅ `osinator doctor` — environment/config sanity check
+- ⬜ Automate cases repo setup (git init + remote wiring) — currently manual (see GUIDE.md §7.1); deferred
 
 ## Epic 8 — Local LLM interface
 
