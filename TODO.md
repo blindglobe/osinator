@@ -11,16 +11,17 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Current status
 
-- **Shipped**: v0.2.1 (tagged `v0.2.1`) — cases, adapters (passive DNS, RDAP,
+- **Shipped**: v0.3.0 (tagged `v0.3.0`) — cases, adapters (passive DNS, RDAP,
   subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
   (`osinator case provenance`), timeline view (`osinator case timeline`),
-  graph export (`osinator case graph`), Markdown/HTML/PDF reports, audit log, keyring
+  graph export (`osinator case graph`), Markdown/HTML/PDF/CSV reports, audit log, keyring
   key storage, git workflow, case search/filter, notes, tags/status, raw
   evidence attachments, export/import, example-cases command. v0.2.0 adds CI
   (test matrix + ruff + mypy) and a Python 3.14 minimum; v0.2.1 adds HTML/PDF
-  reports (#16).
+  reports (#16); v0.3.0 completes Epic 4 — CSV export (#17), custom report
+  templates (#18), evidence bundle (#19).
 - **Tests**: 189 local + 8 internet-marked (local tests are the gate)
 - **In progress**: none — Epic 4 complete (#16–#19); Epic 7 complete except on-hold PyPI (#32)
 - **Next step**: Epic 12 (resilience & rate limiting, #51–#53), then Epic 5 (automation); #32 (PyPI) is on hold until v1.0.0.
