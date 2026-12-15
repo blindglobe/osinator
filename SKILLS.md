@@ -18,6 +18,15 @@ logging, the case schema contract, and the local/internet test split.
 **Key rules**: never bypass `BaseAdapter.run()`; never disable the ethics
 gate or audit log; never commit secrets, audit logs, or case files.
 
+## Version bumps & releases
+
+The version is single-sourced in `src/osinator/__init__.py` (`__version__`);
+`pyproject.toml` reads it via hatch's dynamic version. To release: bump
+`__version__`, run `uv lock && uv sync`, run `uv run pytest`, commit
+(`chore: bump version to X.Y.Z`), then tag the bump commit with an annotated
+tag `vX.Y.Z`. Never tag without bumping the version; never hand-edit
+`uv.lock`. Full steps in `AGENTS.md` → "Releases".
+
 ## Backlog sync
 
 `TODO.md` and `ISSUES.md` are mirrors of each other — keep both updated in
