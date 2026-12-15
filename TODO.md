@@ -16,13 +16,13 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
   (`osinator case provenance`), timeline view (`osinator case timeline`),
-  graph export (`osinator case graph`), Markdown reports, audit log, keyring
+  graph export (`osinator case graph`), Markdown/HTML/PDF reports, audit log, keyring
   key storage, git workflow, case search/filter, notes, tags/status, raw
   evidence attachments, export/import, example-cases command. v0.2.0 adds CI
   (test matrix + ruff + mypy) and a Python 3.14 minimum.
 - **Tests**: 159 local + 8 internet-marked (local tests are the gate)
-- **In progress**: none — Epic 7 complete except on-hold PyPI (#32)
-- **Next step**: choose the next epic (4 reporting / 5 automation / 6 team); #32 (PyPI) is on hold until v1.0.0.
+- **In progress**: none — Epic 7 complete except on-hold PyPI (#32); Epic 4 underway (#16 done)
+- **Next step**: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); #32 (PyPI) is on hold until v1.0.0.
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -73,7 +73,7 @@ Keep reporting basic, fast, simple, and in character with the CLI's simple
 Python nature — no heavy dashboard frameworks here. Interactive dashboarding
 is parked in Epic 11 (future).
 
-- ⬜ HTML and PDF reports (Jinja2 → HTML; PDF via weasyprint or wkhtmltopdf)
+- ✅ HTML and PDF reports (Jinja2 → HTML; PDF via weasyprint or wkhtmltopdf) (#16)
 - ⬜ CSV export of entities/evidence
 - ⬜ Custom report templates
 - ⬜ Evidence bundle (zip: report + raw evidence + audit trail)

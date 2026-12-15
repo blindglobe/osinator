@@ -310,16 +310,43 @@ def case_import(
 
 
 @case_app.command("report")
-def case_report(case_id: str, out: Path | None = typer.Option(None, "--out", help="Write to file instead of stdout")):
-    """Render a case as Markdown."""
+def case_report(
+    case_id: str,
+    format: str = typer.Option("md", "--format", help="Output format: md, html, or pdf"),
+    out: Path | None = typer.Option(None, "--out", help="Write to file instead of stdout"),
+):
+    """Render a case as Markdown, HTML, or PDF."""
     cfg = _cfg()
     case = case_mod.load_case(case_id, cfg.cases_repo)
-    md = report_mod.render(case)
-    if out:
-        out.write_text(md)
+    fmt = format.lower()
+    if fmt == "md":
+        text = report_mod.render(case)
+        if out:
+            out.write_text(text)
+            console.print(f"[green]Wrote[/green] {out}")
+        else:
+            console.print(text)
+        return
+    if fmt == "html":
+        text = report_mod.render_html(case)
+        if out:
+            out.write_text(text)
+            console.print(f"[green]Wrote[/green] {out}")
+        else:
+            console.print(text, markup=False, highlight=False)
+        return
+    if fmt == "pdf":
+        out = out or Path(f"{case_id}.pdf")
+        try:
+            data = report_mod.render_pdf(case)
+        except RuntimeError as exc:
+            console.print(f"[red]{exc}[/red]")
+            raise typer.Exit(1) from None
+        out.write_bytes(data)
         console.print(f"[green]Wrote[/green] {out}")
-    else:
-        console.print(md)
+        return
+    console.print(f"[red]Unknown format:[/red] {format!r} (expected 'md', 'html', or 'pdf')")
+    raise typer.Exit(2)
 
 
 @case_app.command("entities")

@@ -12,6 +12,11 @@ dependencies = [
     "keyring>=25",
 ]
 
+[project.optional-dependencies]
+pdf = [
+    "weasyprint>=60",
+]
+
 [project.scripts]
 osinator = "osinator.cli:app"
 
@@ -69,5 +74,5 @@ disallow_untyped_defs = false
 disallow_untyped_calls = false
 
 [[tool.mypy.overrides]]
-module = ["keyring", "jsonschema", "jinja2"]
+module = ["keyring", "jsonschema", "jinja2", "weasyprint"]
 ignore_missing_imports = true

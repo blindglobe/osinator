@@ -15,7 +15,7 @@ because learning is fun, and fun is important.
   configurable git repository** (shared with teammates via git).
 - **Adapters** — pluggable, read-only sources (DNS, breach checks, etc.).
   Every adapter is ethics-gated and audited at the boundary.
-- **Reports** — render any case as Markdown (evidence + provenance).
+- **Reports** — render any case as Markdown, HTML, or PDF (evidence + provenance).
 - **Audit log** — mandatory, local-only JSONL; every outbound query is logged
   before it fires. Cannot be disabled, only relocated.
 
@@ -82,6 +82,8 @@ osinator case notes <case-id> --append "second line"
 osinator lookup --source dns --query acme.com --case <case-id>
 osinator case report <case-id>                        # Markdown to stdout
 osinator case report <case-id> --out report.md
+osinator case report <case-id> --format html --out report.html
+osinator case report <case-id> --format pdf            # requires the pdf extra
 ```
 
 ### Tags & status
@@ -624,7 +626,7 @@ src/osinator/
 ├── timeline.py         # chronological evidence view
 ├── graph.py            # entities → evidence → sources graph export (JSON/DOT)
 ├── case.py             # case model, JSON storage, schema validation
-├── report.py           # Jinja2 → Markdown
+├── report.py           # Jinja2 → Markdown / HTML / PDF
 ├── adapters/
 │   ├── base.py         # BaseAdapter: ethics gate + audit + run()
 │   ├── example_dns.py  # example: passive DNS-over-HTTPS

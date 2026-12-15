@@ -165,9 +165,16 @@ SHA-256, and refuses to overwrite an existing case unless `--force` is given.
 ## 5. Reports
 
 ```bash
-osinator case report a1b2c3d4            # Markdown to stdout
+osinator case report a1b2c3d4                       # Markdown to stdout
 osinator case report a1b2c3d4 --out report.md
+osinator case report a1b2c3d4 --format html --out report.html
+osinator case report a1b2c3d4 --format pdf          # writes <case-id>.pdf
 ```
+
+HTML output is self-contained (inline CSS, no external assets) and renders
+offline. PDF output requires the optional `weasyprint` dependency — install
+with `pip install 'osinator[pdf]'` (or `pip install weasyprint`); without it,
+`--format pdf` fails with a clear message.
 
 ## 6. Lookups (ethics-gated, audited)
 

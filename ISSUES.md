@@ -177,9 +177,14 @@ is parked in Epic 11 (future).
 
 ### #16 — HTML and PDF reports
 **Labels**: epic, reporting
-**Status**: open
+**Status**: closed
 **Description**: Jinja2 → HTML; PDF via weasyprint/wkhtmltopdf.
-**Acceptance criteria**: `--format html|pdf`; tests
+**Acceptance criteria**:
+- [x] `--format md|html|pdf` (md default, backwards-compatible)
+- [x] Tests (HTML render, escaping, self-contained, CLI paths; PDF error path)
+**Note**: HTML is self-contained (inline CSS, no external assets). PDF is an
+optional extra (`osinator[pdf]` → weasyprint); without it `--format pdf` exits
+with a clear message.
 
 ### #17 — CSV export
 **Labels**: epic, reporting
@@ -410,13 +415,13 @@ is parked in Epic 11 (future).
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
   (`osinator case provenance`), timeline view (`osinator case timeline`),
-  graph export (`osinator case graph`), Markdown reports, audit log, keyring
+  graph export (`osinator case graph`), Markdown/HTML/PDF reports, audit log, keyring
   storage, git workflow, case search/filter, notes, tags/status, raw
   evidence attachments, export/import, example-cases command. v0.2.0 adds CI
   (test matrix + ruff + mypy) and a Python 3.14 minimum.
 - Tests: 159 local + 8 internet-marked (local tests are the gate)
-- In progress: none — Epic 7 complete except on-hold PyPI (#32)
-- Next step: choose the next epic (4 reporting / 5 automation / 6 team); #32 (PyPI) is on hold until v1.0.0.
+- In progress: none — Epic 7 complete except on-hold PyPI (#32); Epic 4 underway (#16 done)
+- Next step: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); #32 (PyPI) is on hold until v1.0.0.
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

@@ -544,3 +544,53 @@ def test_repo_init_with_remote_wires_origin(tmp_path, monkeypatch):
         capture_output=True, text=True, check=False,
     )
     assert url.stdout.strip() == str(remote)
+
+
+def test_case_report_html_stdout(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Report case", "example.com")
+
+    result = runner.invoke(app, ["case", "report", case_id, "--format", "html"], env=env)
+    assert result.exit_code == 0
+    assert "<!DOCTYPE html>" in result.output
+    assert "Report case" in result.output
+
+
+def test_case_report_html_out_file(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Report case", "example.com")
+
+    out = tmp_path / "report.html"
+    result = runner.invoke(app, ["case", "report", case_id, "--format", "html", "--out", str(out)], env=env)
+    assert result.exit_code == 0
+    assert out.exists()
+    assert "<!DOCTYPE html>" in out.read_text()
+
+
+def test_case_report_unknown_format_exits_2(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Report case", "example.com")
+
+    result = runner.invoke(app, ["case", "report", case_id, "--format", "docx"], env=env)
+    assert result.exit_code == 2
+
+
+def test_case_report_pdf_without_weasyprint_exits_1(tmp_path):
+    try:
+        import weasyprint  # noqa: F401
+    except ImportError:
+        pass
+    else:
+        import pytest
+        pytest.skip("weasyprint installed — error path not exercised")
+
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Report case", "example.com")
+
+    result = runner.invoke(app, ["case", "report", case_id, "--format", "pdf", "--out", str(tmp_path / "r.pdf")], env=env)
+    assert result.exit_code == 1
+    assert "weasyprint" in result.output
