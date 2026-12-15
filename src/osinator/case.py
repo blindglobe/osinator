@@ -76,3 +76,27 @@ def append_evidence(case: dict, *, source: str, query: str, data: dict) -> dict:
     )
     case["updated_at"] = now_iso()
     return case
+
+
+def search_cases(
+    cases: list[dict],
+    *,
+    target: str | None = None,
+    owner: str | None = None,
+    title: str | None = None,
+    case_id: str | None = None,
+) -> list[dict]:
+    """Filter cases. `case_id` is exact; `target`/`owner`/`title` are
+    case-insensitive substring matches. All filters combine (AND)."""
+    out = []
+    for c in cases:
+        if case_id is not None and c["id"] != case_id:
+            continue
+        if owner is not None and owner.lower() not in c["owner"].lower():
+            continue
+        if title is not None and title.lower() not in c["title"].lower():
+            continue
+        if target is not None and target.lower() not in c["target"].lower():
+            continue
+        out.append(c)
+    return out

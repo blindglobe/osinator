@@ -61,6 +61,8 @@ Then `git init` the cases repo, add `.gitignore` entries for anything sensitive,
 osinator config show                                  # effective config
 osinator case new --title "Acme investigation" --target acme.com
 osinator case list
+osinator case search --target acme.com            # filter by target/owner/title/id
+osinator case search --owner alice --json
 osinator lookup --source dns --query acme.com --case <case-id>
 osinator case report <case-id>                        # Markdown to stdout
 osinator case report <case-id> --out report.md

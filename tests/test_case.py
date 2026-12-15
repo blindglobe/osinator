@@ -41,3 +41,17 @@ def test_append_evidence(tmp_path):
     assert case["evidence"][0]["source"] == "dns"
     assert case["evidence"][0]["data"] == {"Status": 0}
     assert case["updated_at"] >= before
+
+
+def test_search_cases_filters():
+    cases = [
+        {"id": "a1", "title": "Alpha", "target": "alpha.com", "owner": "alice"},
+        {"id": "b2", "title": "Beta", "target": "beta.org", "owner": "bob"},
+        {"id": "c3", "title": "Gamma", "target": "alpha.net", "owner": "alice"},
+    ]
+    assert [c["id"] for c in case_mod.search_cases(cases, target="alpha")] == ["a1", "c3"]
+    assert [c["id"] for c in case_mod.search_cases(cases, owner="alice")] == ["a1", "c3"]
+    assert [c["id"] for c in case_mod.search_cases(cases, title="beta")] == ["b2"]
+    assert [c["id"] for c in case_mod.search_cases(cases, case_id="b2")] == ["b2"]
+    assert case_mod.search_cases(cases, target="alpha", owner="bob") == []
+    assert case_mod.search_cases(cases) == cases

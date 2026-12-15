@@ -5,7 +5,7 @@ Status legend: `⬜` not started · `🟡` in progress · `✅` done
 Keep this file and `ISSUES.md` in sync — every item added, changed, or
 completed in one must be reflected in the other. See AGENTS.md → "Backlog sync".
 
-**Last synced**: 2026-12-14
+**Last synced**: 2026-12-15
 
 ---
 
@@ -20,7 +20,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   key storage, git workflow
 - **Tests**: 113 local + 8 internet-marked (local tests are the gate)
 - **In progress**: Epic 2 — Enrichment & analysis (5 of 5 done — Epic 2 complete)
-- **Next step**: Epic 3 — Case UX & storage (#11 case search/filter)
+- **Next step**: Epic 3 — Case UX & storage (#11 in progress; `--tag` pending #13)
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -55,7 +55,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 3 — Case UX & storage
 
-- ⬜ Case search/filter (`osinator case search --tag`, `--target`)
+- 🟡 Case search/filter (`osinator case search --target`, `--owner`, `--title`, `--id`) — `--tag` blocked on #13 (tags are a schema extension)
 - ⬜ Notes/annotations per case
 - ⬜ Tags, status (open/closed/archived)
 - ⬜ Raw evidence attachments (content-addressed, in the cases repo)

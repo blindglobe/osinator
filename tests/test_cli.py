@@ -201,3 +201,75 @@ def test_help_shows_version():
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
     assert f"v{__version__}" in result.output
+
+
+def _create_case(tmp_path, env, title, target, owner="alice"):
+    result = runner.invoke(
+        app,
+        ["case", "new", "--title", title, "--target", target, "--owner", owner],
+        env=env,
+    )
+    assert result.exit_code == 0
+    return result.output.split("Created case")[1].split()[0].strip()
+
+
+def test_case_search_filters(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    id_a = _create_case(tmp_path, env, "Alpha target", "alpha.com", owner="alice")
+    _create_case(tmp_path, env, "Beta target", "beta.org", owner="bob")
+
+    result = runner.invoke(app, ["case", "search", "--target", "alpha"], env=env)
+    assert result.exit_code == 0
+    assert "Alpha target" in result.output
+    assert "Beta target" not in result.output
+
+    result = runner.invoke(app, ["case", "search", "--owner", "bob"], env=env)
+    assert result.exit_code == 0
+    assert "Beta target" in result.output
+    assert "Alpha target" not in result.output
+
+    result = runner.invoke(app, ["case", "search", "--title", "alpha"], env=env)
+    assert result.exit_code == 0
+    assert "Alpha target" in result.output
+    assert "Beta target" not in result.output
+
+    result = runner.invoke(app, ["case", "search", "--id", id_a], env=env)
+    assert result.exit_code == 0
+    assert "Alpha target" in result.output
+    assert "Beta target" not in result.output
+
+
+def test_case_search_combined_and_no_match(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    _create_case(tmp_path, env, "Alpha target", "alpha.com", owner="alice")
+    _create_case(tmp_path, env, "Beta target", "beta.org", owner="alice")
+
+    result = runner.invoke(
+        app, ["case", "search", "--target", "beta", "--owner", "alice"], env=env
+    )
+    assert result.exit_code == 0
+    assert "Beta target" in result.output
+    assert "Alpha target" not in result.output
+
+    result = runner.invoke(
+        app, ["case", "search", "--target", "beta", "--owner", "bob"], env=env
+    )
+    assert result.exit_code == 0
+    assert "No cases found" in result.output
+
+
+def test_case_search_json(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    _create_case(tmp_path, env, "Alpha target", "alpha.com", owner="alice")
+
+    result = runner.invoke(app, ["case", "search", "--target", "alpha", "--json"], env=env)
+    assert result.exit_code == 0
+    import json
+
+    data = json.loads(result.output)
+    assert len(data) == 1
+    assert data[0]["title"] == "Alpha target"
+    assert data[0]["target"] == "alpha.com"

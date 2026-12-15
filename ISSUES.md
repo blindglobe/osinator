@@ -4,7 +4,7 @@ Mirror of `TODO.md` — **keep in sync**. Every issue here must exist in TODO.md
 and vice versa; status changes must propagate both ways. See AGENTS.md →
 "Backlog sync".
 
-**Last synced**: 2026-12-14
+**Last synced**: 2026-12-15
 
 ---
 
@@ -116,9 +116,12 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #11 — Case search/filter
 **Labels**: epic, ux
-**Status**: open
+**Status**: in progress
 **Description**: `osinator case search --tag`, `--target`.
-**Acceptance criteria**: filter flags; tests
+**Acceptance criteria**:
+- [x] `case search` command with filter flags (`--target`, `--owner`, `--title`, `--id`, `--json`)
+- [x] Tests (CLI + unit)
+- [ ] `--tag` filter — blocked on #13 (tags are a schema extension; not yet in the schema)
 
 ### #12 — Notes/annotations per case
 **Labels**: epic, ux
@@ -357,7 +360,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   storage, git workflow
 - Tests: 113 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 2 — Enrichment & analysis (5 of 5 done — Epic 2 complete)
-- Next step: Epic 3 — Case UX & storage (#11 case search/filter)
+- Next step: Epic 3 — Case UX & storage (#11 in progress; `--tag` pending #13)
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

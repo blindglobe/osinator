@@ -153,6 +153,40 @@ def case_list():
     console.print(t)
 
 
+@case_app.command("search")
+def case_search(
+    target: Optional[str] = typer.Option(None, "--target", help="Substring match on target (case-insensitive)"),
+    owner: Optional[str] = typer.Option(None, "--owner", help="Substring match on owner (case-insensitive)"),
+    title: Optional[str] = typer.Option(None, "--title", help="Substring match on title (case-insensitive)"),
+    case_id: Optional[str] = typer.Option(None, "--id", help="Exact case id"),
+    json_output: bool = typer.Option(False, "--json", help="Print machine-readable JSON"),
+):
+    """Search/filter cases in the shared repo.
+
+    Note: --tag is not available yet — tags are a schema extension tracked in #13.
+    """
+    cfg = _cfg()
+    cases = case_mod.list_cases(cfg.cases_repo)
+    matches = case_mod.search_cases(
+        cases, target=target, owner=owner, title=title, case_id=case_id
+    )
+    if json_output:
+        console.print(json.dumps(matches, indent=2), markup=False)
+        return
+    if not matches:
+        console.print("[yellow]No cases found.[/yellow]")
+        return
+    t = Table(title="Cases")
+    t.add_column("id")
+    t.add_column("title")
+    t.add_column("target")
+    t.add_column("owner")
+    t.add_column("evidence", justify="right")
+    for c in matches:
+        t.add_row(c["id"], c["title"], c["target"], c["owner"], str(len(c["evidence"])))
+    console.print(t)
+
+
 @case_app.command("report")
 def case_report(case_id: str, out: Optional[Path] = typer.Option(None, "--out", help="Write to file instead of stdout")):
     """Render a case as Markdown."""
