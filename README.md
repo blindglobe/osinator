@@ -597,6 +597,18 @@ teammates' case files.
    case) but do resolve with `git` as usual.
 4. Audit logs stay local — they never go in the shared repo.
 
+## Man page
+
+A basic roff man page lives at `man/osinator.1`:
+
+```bash
+man ./man/osinator.1        # view from the repo
+```
+
+Copy it onto your `MANPATH` (e.g. `~/.local/share/man/man1/`) to enable
+`man osinator`. Its header version is kept in sync with `__version__` on
+every bump — see `AGENTS.md` → "Releases". Full walkthrough: `GUIDE.md`.
+
 ## Layout
 
 ```

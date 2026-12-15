@@ -20,9 +20,9 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   key storage, git workflow, case search/filter, notes, tags/status, raw
   evidence attachments, export/import, example-cases command. v0.2.0 adds CI
   (test matrix + ruff + mypy) and a Python 3.14 minimum.
-- **Tests**: 151 local + 8 internet-marked (local tests are the gate)
-- **In progress**: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- **Next step**: #31 man page. #32 (PyPI publishing) is on hold until v1.0.0.
+- **Tests**: 159 local + 8 internet-marked (local tests are the gate)
+- **In progress**: none — Epic 7 complete except on-hold PyPI (#32)
+- **Next step**: choose the next epic (4 reporting / 5 automation / 6 team); #32 (PyPI) is on hold until v1.0.0.
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -87,10 +87,10 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 7 — Quality & distribution
 
-- 🟡 In progress — done: CI (#29), shell completions (#30), doctor (#33), cases-repo init (#48); open: man page (#31); on hold: PyPI (#32)
+- ✅ Complete except on-hold PyPI (#32) — done: CI (#29), shell completions (#30), doctor (#33), cases-repo init (#48), man page (#31)
 - ✅ CI: test matrix (local + internet-marked), lint, mypy
 - ✅ Shell completions (`osinator --install-completion`) — bash/zsh, documented + tested (#30)
-- ⬜ Man page / richer `--help`
+- ✅ Man page (`man/osinator.1`) — basic roff, references GUIDE.md (#31)
 - ⏸️ Versioned releases + PyPI publishing (#32) — on hold until v1.0.0
 - ✅ `osinator doctor` — environment/config sanity check
 - ✅ Automate cases repo setup (`osinator repo init`) — git init + remote wiring (#48)

@@ -110,15 +110,18 @@ bump without a tag is not a release — never skip the tag.
 
 The version is single-sourced in
 `src/osinator/__init__.py` (`__version__`) — `pyproject.toml` reads it via
-hatch's dynamic version, so there is no literal version to keep in sync.
+hatch's dynamic version. The one literal version to keep in sync is the man
+page (`man/osinator.1`, `.TH` header) — update it alongside `__version__` on
+every bump.
 
 To bump:
 
 1. Edit `__version__` in `src/osinator/__init__.py` (e.g. 0.1.5 → 0.1.6).
-2. Run `uv lock` and `uv sync` to refresh `uv.lock`.
-3. Run `uv run pytest` and confirm green.
-4. Commit the bump (e.g. `chore: bump version to 0.1.6`).
-5. Create an annotated tag `vX.Y.Z` on the bump commit, with a short message
+2. Update the version in the `man/osinator.1` `.TH` header to match.
+3. Run `uv lock` and `uv sync` to refresh `uv.lock`.
+4. Run `uv run pytest` and confirm green.
+5. Commit the bump (e.g. `chore: bump version to 0.1.6`).
+6. Create an annotated tag `vX.Y.Z` on the bump commit, with a short message
    (e.g. `v0.1.1 — subdomain enumeration adapter`).
 
 Never tag without bumping the version. Do not edit `uv.lock` by hand.

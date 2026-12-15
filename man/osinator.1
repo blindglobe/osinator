@@ -1,0 +1,62 @@
+.TH OSINATOR 1 "December 2026" "0.2.0" "User Commands"
+.SH NAME
+osinator \- single-person CLI for OSINT investigations
+.SH SYNOPSIS
+.B osinator
+[\fIOPTIONS\fR] [\fICOMMAND\fR] ...
+.SH DESCRIPTION
+.B osinator
+is a single-person CLI for OSINT investigations, designed to extend to small
+coordinated teams. It manages investigation cases (schema-validated JSON in a
+shared git repo), runs ethics-gated, audited OSINT lookups through pluggable
+adapters, extracts and normalizes entities, and renders Markdown reports.
+.PP
+Every outbound query passes the ethics gate and is written to a mandatory,
+local-only audit log before it fires. API keys live in the OS keyring, never
+in the repo or the config file.
+.PP
+This is a basic man page. For the full walkthrough see GUIDE.md, and for the
+feature reference see README.md.
+.SH COMMANDS
+.TP
+.B config
+Configuration and the ethics gate.
+.TP
+.B case
+Case management (new, list, search, notes, attach, export, import, report,
+entities, provenance, timeline, graph).
+.TP
+.B repo
+Shared cases repo git workflow (init, status, pull, push).
+.TP
+.B lookup
+Run an adapter lookup (ethics-gated, audited).
+.TP
+.B extract
+Extract emails, domains, URLs, and IPs from free text.
+.TP
+.B doctor
+Environment/config sanity check (local, no network).
+.TP
+.B example-cases
+Create a throwaway git cases repo in /tmp with example cases.
+.TP
+.B version
+Print the installed version.
+.SH OPTIONS
+.TP
+.B --version
+Show the version and exit.
+.TP
+.B --install-completion
+Install shell completion for the current shell (bash/zsh).
+.TP
+.B --show-completion
+Show the completion script for the current shell.
+.TP
+.B --help
+Show this message and exit.
+.SH "SEE ALSO"
+GUIDE.md (full walkthrough), README.md (feature reference). Run
+.B osinator COMMAND --help
+for command-specific help.

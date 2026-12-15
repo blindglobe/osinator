@@ -24,8 +24,10 @@ gate or audit log; never commit secrets, audit logs, or case files.
 bump without a tag is not a release — never skip the tag.
 
 The version is single-sourced in `src/osinator/__init__.py` (`__version__`);
-`pyproject.toml` reads it via hatch's dynamic version. To release: bump
-`__version__`, run `uv lock && uv sync`, run `uv run pytest`, commit
+`pyproject.toml` reads it via hatch's dynamic version. The one literal version
+to keep in sync is the man page (`man/osinator.1`, `.TH` header) — update it
+alongside `__version__` on every bump. To release: bump `__version__` (and the
+man page header), run `uv lock && uv sync`, run `uv run pytest`, commit
 (`chore: bump version to X.Y.Z`), then tag the bump commit with an annotated
 tag `vX.Y.Z`. Never tag without bumping the version; never hand-edit
 `uv.lock`. Never push releases or tags — leave all pushes to the project
