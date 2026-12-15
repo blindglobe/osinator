@@ -10,10 +10,32 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import adapters, case as case_mod, config as config_mod, extract as extract_mod, graph as graph_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
+from . import __version__, adapters, case as case_mod, config as config_mod, extract as extract_mod, graph as graph_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
 
-app = typer.Typer(help="Single-person CLI for OSINT investigations.", no_args_is_help=True)
+app = typer.Typer(
+    help=f"Single-person CLI for OSINT investigations. v{__version__}",
+    no_args_is_help=True,
+)
 console = Console()
+
+
+def _version_callback(value: bool):
+    if value:
+        console.print(f"osinator {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _main(
+    version: bool = typer.Option(
+        False,
+        "--version",
+        help="Show the version and exit.",
+        callback=_version_callback,
+        is_eager=True,
+    ),
+):
+    """Single-person CLI for OSINT investigations."""
 
 config_app = typer.Typer(help="Configuration and ethics gate")
 case_app = typer.Typer(help="Case management")
@@ -312,6 +334,12 @@ def repo_push(
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(1)
     console.print(f"[green]Pushed:[/green] {result}")
+
+
+@app.command("version")
+def version():
+    """Print the installed version."""
+    console.print(f"osinator {__version__}")
 
 
 @app.command("lookup")

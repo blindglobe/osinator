@@ -177,3 +177,27 @@ def test_case_entities_dedup_with_provenance(tmp_path):
     result = runner.invoke(app, ["case", "entities", case_id, "--json"], env=env)
     assert result.exit_code == 0
     assert '"value": "example.com"' in result.output
+
+
+def test_version_option():
+    from osinator import __version__
+
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert f"osinator {__version__}" in result.output
+
+
+def test_version_subcommand():
+    from osinator import __version__
+
+    result = runner.invoke(app, ["version"])
+    assert result.exit_code == 0
+    assert f"osinator {__version__}" in result.output
+
+
+def test_help_shows_version():
+    from osinator import __version__
+
+    result = runner.invoke(app, ["--help"])
+    assert result.exit_code == 0
+    assert f"v{__version__}" in result.output
