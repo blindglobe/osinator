@@ -20,6 +20,9 @@ gate or audit log; never commit secrets, audit logs, or case files.
 
 ## Version bumps & releases
 
+**Rule: every version bump must be tagged in the git repository.** A version
+bump without a tag is not a release — never skip the tag.
+
 The version is single-sourced in `src/osinator/__init__.py` (`__version__`);
 `pyproject.toml` reads it via hatch's dynamic version. To release: bump
 `__version__`, run `uv lock && uv sync`, run `uv run pytest`, commit
