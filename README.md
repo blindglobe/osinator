@@ -52,8 +52,9 @@ enabled = true
 dns = true                 # opt in per source
 ```
 
-Then `git init` the cases repo, add `.gitignore` entries for anything sensitive, and
-`git remote add origin <your-shared-repo>`.
+Then `osinator repo init` initializes the cases repo as a git repo; add
+`--remote <your-shared-repo>` to wire the shared remote. Add `.gitignore`
+entries for anything sensitive before committing.
 
 ### Shell completion
 
@@ -323,6 +324,8 @@ Exits with a clear error if the key is missing. Returns the breach list
 ### Shared repo workflow
 
 ```bash
+osinator repo init                    # first time: make the cases repo a git repo
+osinator repo init --remote <url>     # ...and wire 'origin' (local only; never pushes)
 osinator repo status                  # clean, or changed files
 osinator repo pull                    # fast-forward pull (never merges implicitly)
 osinator repo push                    # commit local changes and push

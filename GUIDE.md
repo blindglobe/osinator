@@ -186,18 +186,20 @@ fast-forward only; never merges or rebases implicitly.
 ### 7.1 Making the cases repo a git repo (first time)
 
 A config that points at a plain directory is not a shared repo yet — it has
-no history and no remote. To make one properly:
+no history and no remote. `osinator repo init` does the setup for you:
 
 ```bash
-cd ~/osinator-cases                 # the directory your config points at
-git init
-git add .                           # includes cases/*.json
-git commit -m "init: cases repo"
+osinator repo init                          # git init + initial commit at cases_repo
+osinator repo init --remote <your-remote>   # ...and wire it as 'origin'
 ```
 
-Then create a remote (e.g. `git remote add origin <your-remote>`) and
-`git push -u origin main` — or clone an existing team repo instead of
-creating one:
+It creates the directory (plus `cases/` and `attachments/`) if missing, runs
+`git init`, makes an initial commit, and — with `--remote` — wires `origin`.
+It is local-only: wiring a remote never pushes. Publish the initial commit
+with `git -C <repo> push -u origin HEAD`; after that, `osinator repo push`
+handles everyday changes.
+
+Prefer an existing team repo? Clone it instead of creating one:
 
 ```bash
 git clone <your-remote> ~/osinator-cases
@@ -219,11 +221,6 @@ osinator case list                 # your cases appear
 
 If `doctor` still fails, the `cases_repo` path in the config does not match
 where the repo actually lives — fix the config, not the repo.
-
-> **Automation deferred.** This setup is manual today. `osinator doctor` will
-> fail the "cases repo is a git repository" check until you do it — that is
-> expected. Automating it (`osinator repo init` or similar) is tracked as
-> backlog item #48.
 
 ### 7.3 Using the repo
 

@@ -498,3 +498,49 @@ def test_doctor_warns_when_ethics_disabled(tmp_path):
     result = runner.invoke(app, ["doctor"], env=env)
     assert "ethics gate enabled" in result.output
     assert "WARN" in result.output
+
+
+def _set_git_identity(monkeypatch):
+    for var, val in {
+        "GIT_AUTHOR_NAME": "Test",
+        "GIT_AUTHOR_EMAIL": "test@example.com",
+        "GIT_COMMITTER_NAME": "Test",
+        "GIT_COMMITTER_EMAIL": "test@example.com",
+    }.items():
+        monkeypatch.setenv(var, val)
+
+
+def test_repo_init_then_doctor_passes(tmp_path, monkeypatch):
+    _set_git_identity(monkeypatch)
+    repo = tmp_path / "cases"
+    cfg = _write_config(tmp_path, cases_repo=repo)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["repo", "init"], env=env)
+    assert result.exit_code == 0
+    assert "initialized" in result.output
+    assert (repo / ".git").exists()
+
+    # doctor must pass once the cases repo is a git repo
+    result = runner.invoke(app, ["doctor"], env=env)
+    assert result.exit_code == 0
+    assert "All checks passed" in result.output
+
+
+def test_repo_init_with_remote_wires_origin(tmp_path, monkeypatch):
+    import subprocess
+
+    _set_git_identity(monkeypatch)
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
+    repo = tmp_path / "cases"
+    cfg = _write_config(tmp_path, cases_repo=repo)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["repo", "init", "--remote", str(remote)], env=env)
+    assert result.exit_code == 0
+    assert "origin" in result.output
+    assert "push -u origin HEAD" in result.output
+    url = subprocess.run(
+        ["git", "-C", str(repo), "remote", "get-url", "origin"],
+        capture_output=True, text=True, check=False,
+    )
+    assert url.stdout.strip() == str(remote)

@@ -287,12 +287,12 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #48 — Automate cases repo setup
 **Labels**: epic, quality
-**Status**: open
+**Status**: closed
 **Description**: Automate the manual git-init/remote-wiring of the cases repo (see GUIDE.md §7.1) — `osinator repo init` or similar.
 **Acceptance criteria**:
-- [ ] Command/flow that initializes the cases repo as a git repo and wires a remote
-- [ ] `osinator doctor` passes after the command runs
-- [ ] Docs updated; tests
+- [x] Command/flow that initializes the cases repo as a git repo and wires a remote — `osinator repo init [--remote URL]` (local-only; never pushes)
+- [x] `osinator doctor` passes after the command runs (tested)
+- [x] Docs updated (README + GUIDE); tests (test_repo.py + test_cli.py)
 
 ## Epic 8 — Local LLM interface
 
@@ -393,7 +393,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   (test matrix + ruff + mypy) and a Python 3.14 minimum.
 - Tests: 151 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- Next step: #31 man page, #48 (automate cases repo setup). #32 (PyPI publishing) is on hold until v1.0.0.
+- Next step: #31 man page. #32 (PyPI publishing) is on hold until v1.0.0.
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

@@ -84,3 +84,52 @@ def commit_and_push(repo: Path, message: str | None = None) -> str:
     if result.returncode != 0:
         raise RepoError(result.stderr.strip() or "git push failed")
     return result.stdout.strip() or "pushed"
+
+
+def init_repo(repo: Path, remote: str | None = None) -> str:
+    """Initialize the cases repo as a git repo and optionally wire a remote.
+
+    Creates the directory (plus the ``cases/`` and ``attachments/`` structure)
+    if it does not exist, runs ``git init``, makes an initial commit, and wires
+    ``remote`` as ``origin``. Local-only: wiring a remote never pushes — use
+    ``osinator repo push`` (or ``git push -u origin HEAD``) to publish.
+
+    Returns a human-readable summary.
+    """
+    repo = Path(repo)
+    if repo.exists() and not repo.is_dir():
+        raise RepoError(f"cases_repo path is not a directory: {repo}")
+    fresh = not (repo / ".git").exists()
+    if fresh:
+        repo.mkdir(parents=True, exist_ok=True)
+        result = _git(repo, "init")
+        if result.returncode != 0:
+            raise RepoError(result.stderr.strip() or "git init failed")
+        for sub in ("cases", "attachments"):
+            (repo / sub).mkdir(exist_ok=True)
+            (repo / sub / ".gitkeep").touch()
+    # Ensure the repo has at least one commit.
+    if _git(repo, "rev-parse", "--verify", "HEAD").returncode != 0:
+        result = _git(repo, "add", "-A")
+        if result.returncode != 0:
+            raise RepoError(result.stderr.strip() or "git add failed")
+        result = _git(repo, "commit", "-m", "init: cases repo")
+        if result.returncode != 0:
+            raise RepoError(
+                result.stderr.strip()
+                or "git commit failed — set your git user.name/user.email"
+            )
+    if remote:
+        if _git(repo, "remote", "get-url", "origin").returncode == 0:
+            result = _git(repo, "remote", "set-url", "origin", remote)
+        else:
+            result = _git(repo, "remote", "add", "origin", remote)
+        if result.returncode != 0:
+            raise RepoError(result.stderr.strip() or "git remote wiring failed")
+    if fresh:
+        summary = f"initialized cases repo at {repo} (git init + initial commit)"
+    else:
+        summary = f"cases repo already initialized at {repo}"
+    if remote:
+        summary += f"; remote 'origin' -> {remote}"
+    return summary

@@ -492,6 +492,27 @@ def repo_push(
     console.print(f"[green]Pushed:[/green] {result}")
 
 
+@repo_app.command("init")
+def repo_init(
+    remote: str | None = typer.Option(
+        None, "--remote", help="Remote URL to wire as 'origin' (local wiring only; never pushes)"
+    ),
+    path: Path | None = typer.Option(
+        None, "--path", help="Cases repo path (default: cases_repo from config)"
+    ),
+):
+    """Initialize the cases repo as a git repo and optionally wire a remote."""
+    repo = path if path is not None else _cfg().cases_repo
+    try:
+        result = repo_mod.init_repo(repo, remote=remote)
+    except repo_mod.RepoError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1) from None
+    console.print(f"[green]{result}[/green]")
+    if remote:
+        console.print(f"Publish the initial commit with: git -C {repo} push -u origin HEAD")
+
+
 @app.command("example-cases")
 def example_cases(
     clean: bool = typer.Option(False, "--clean", help="Remove the example repo and its config"),
