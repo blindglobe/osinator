@@ -21,9 +21,9 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   evidence attachments, export/import, example-cases command. v0.2.0 adds CI
   (test matrix + ruff + mypy) and a Python 3.14 minimum; v0.2.1 adds HTML/PDF
   reports (#16).
-- **Tests**: 168 local + 8 internet-marked (local tests are the gate)
-- **In progress**: none — #16 (HTML/PDF reports) shipped in v0.2.1; Epic 4 remaining not started; Epic 7 complete except on-hold PyPI (#32)
-- **Next step**: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); then Epic 12 (resilience); #32 (PyPI) is on hold until v1.0.0. New proposed epics added: 12–16 (#51–#61).
+- **Tests**: 189 local + 8 internet-marked (local tests are the gate)
+- **In progress**: none — Epic 4 complete (#16–#19); Epic 7 complete except on-hold PyPI (#32)
+- **Next step**: Epic 12 (resilience & rate limiting, #51–#53), then Epic 5 (automation); #32 (PyPI) is on hold until v1.0.0.
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -79,9 +79,9 @@ Python nature — no heavy dashboard frameworks here. Interactive dashboarding
 is parked in Epic 11 (future).
 
 - ✅ HTML and PDF reports (Jinja2 → HTML; PDF via weasyprint or wkhtmltopdf) (#16)
-- ⬜ CSV export of entities/evidence
-- ⬜ Custom report templates
-- ⬜ Evidence bundle (zip: report + raw evidence + audit trail)
+- ✅ CSV export of entities/evidence — `case report --format csv` (#17)
+- ✅ Custom report templates — `[report] template` config or `--template` (Markdown only) (#18)
+- ✅ Evidence bundle — `case bundle`: reports + raw attachments + case.json + this case's audit entries (#19)
 
 ## Epic 5 — Automation & watchlists
 

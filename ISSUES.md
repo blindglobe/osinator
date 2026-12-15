@@ -188,21 +188,27 @@ with a clear message.
 
 ### #17 — CSV export
 **Labels**: epic, reporting
-**Status**: open
+**Status**: closed
 **Description**: CSV export of entities/evidence.
-**Acceptance criteria**: `--format csv`; tests
+**Acceptance criteria**:
+- [x] `--format csv` on `case report` — one record per row (`record_type,source,query,fetched_at,type,value,notes,data`); entity rows fill type/value/notes, evidence rows fill source/query/fetched_at + raw evidence JSON in `data`
+- [x] Tests (header, entity/evidence rows, empty case, quoting, CLI stdout + --out)
 
 ### #18 — Custom report templates
 **Labels**: epic, reporting
-**Status**: open
+**Status**: closed
 **Description**: User-configurable report templates.
-**Acceptance criteria**: template path config; tests
+**Acceptance criteria**:
+- [x] Template path config — `[report] template` in config.toml, or `--template` per run (Markdown format only; HTML/PDF keep built-in templates)
+- [x] Tests (option + config paths, missing-template error, --template with html/pdf/csv exits 2)
 
 ### #19 — Evidence bundle
 **Labels**: epic, reporting
-**Status**: open
+**Status**: closed
 **Description**: Zip of report + raw evidence + audit trail.
-**Acceptance criteria**: bundle command; tests
+**Acceptance criteria**:
+- [x] `osinator case bundle <case-id> [--out]` — zip with report.md, report.html, case.json, attachments/<sha256>, and audit.jsonl (this case's entries); bundle also imports cleanly via `case import`
+- [x] Tests (contents, missing attachment exits 1, default out name, audit filtering)
 
 ## Epic 5 — Automation & watchlists
 
@@ -496,9 +502,9 @@ with a clear message.
   evidence attachments, export/import, example-cases command. v0.2.0 adds CI
   (test matrix + ruff + mypy) and a Python 3.14 minimum; v0.2.1 adds HTML/PDF
   reports (#16).
-- Tests: 168 local + 8 internet-marked (local tests are the gate)
-- In progress: none — #16 (HTML/PDF reports) shipped in v0.2.1; Epic 4 remaining not started; Epic 7 complete except on-hold PyPI (#32)
-- Next step: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); then Epic 12 (resilience); #32 (PyPI) is on hold until v1.0.0. New proposed epics added: 12–16 (#51–#61).
+- Tests: 189 local + 8 internet-marked (local tests are the gate)
+- In progress: none — Epic 4 complete (#16–#19); Epic 7 complete except on-hold PyPI (#32)
+- Next step: Epic 12 (resilience & rate limiting, #51–#53), then Epic 5 (automation); #32 (PyPI) is on hold until v1.0.0.
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 
