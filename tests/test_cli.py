@@ -594,3 +594,136 @@ def test_case_report_pdf_without_weasyprint_exits_1(tmp_path):
     result = runner.invoke(app, ["case", "report", case_id, "--format", "pdf", "--out", str(tmp_path / "r.pdf")], env=env)
     assert result.exit_code == 1
     assert "weasyprint" in result.output
+
+
+def test_case_report_csv_stdout(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "CSV case", "example.com")
+    runner.invoke(app, ["case", "attach", case_id, str(_write_evidence(tmp_path))], env=env)
+
+    result = runner.invoke(app, ["case", "report", case_id, "--format", "csv"], env=env)
+    assert result.exit_code == 0
+    assert "record_type,source,query,fetched_at,type,value,notes,data" in result.output
+
+
+def test_case_report_csv_out_file(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "CSV case", "example.com")
+
+    out = tmp_path / "report.csv"
+    result = runner.invoke(app, ["case", "report", case_id, "--format", "csv", "--out", str(out)], env=env)
+    assert result.exit_code == 0
+    assert out.exists()
+    assert out.read_text().startswith("record_type,")
+
+
+def _write_evidence(tmp_path):
+    f = tmp_path / "evidence.txt"
+    f.write_text("raw evidence content")
+    return f
+
+
+def test_case_report_custom_template_option(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Template case", "example.com")
+    tpl = tmp_path / "custom.md.j2"
+    tpl.write_text("# {{ case.title }} / {{ case.target }}")
+
+    result = runner.invoke(app, ["case", "report", case_id, "--template", str(tpl)], env=env)
+    assert result.exit_code == 0
+    assert "# Template case / example.com" in result.output
+
+
+def test_case_report_config_template(tmp_path):
+    repo = tmp_path / "cases"
+    tpl = tmp_path / "custom.md.j2"
+    tpl.write_text("# CONFIGURED: {{ case.title }}")
+    cfg = _write_config(tmp_path, cases_repo=repo)
+    cfg.write_text(cfg.read_text() + f'\n[report]\ntemplate = "{tpl}"\n')
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Config tpl", "example.com")
+
+    result = runner.invoke(app, ["case", "report", case_id], env=env)
+    assert result.exit_code == 0
+    assert "# CONFIGURED: Config tpl" in result.output
+
+
+def test_case_report_template_with_html_exits_2(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Template case", "example.com")
+    tpl = tmp_path / "custom.md.j2"
+    tpl.write_text("# {{ case.title }}")
+
+    result = runner.invoke(app, ["case", "report", case_id, "--format", "html", "--template", str(tpl)], env=env)
+    assert result.exit_code == 2
+    assert "Markdown reports only" in result.output
+
+
+def test_case_report_missing_template_exits_1(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Template case", "example.com")
+
+    result = runner.invoke(app, ["case", "report", case_id, "--template", str(tmp_path / "nope.j2")], env=env)
+    assert result.exit_code == 1
+    assert "no such report template" in result.output
+
+
+def test_case_bundle_contents(tmp_path):
+    import zipfile
+
+    from osinator import audit as audit_mod
+
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Bundle case", "example.com")
+    runner.invoke(app, ["case", "attach", case_id, str(_write_evidence(tmp_path))], env=env)
+    # audit entries tied to the case (and one for another case, excluded)
+    audit_mod.log(tmp_path / "audit.jsonl", action="query", source="dns", query="example.com", detail=f"case={case_id}")
+    audit_mod.log(tmp_path / "audit.jsonl", action="query", source="dns", query="other.com", detail="case=deadbeef")
+
+    out = tmp_path / "bundle.zip"
+    result = runner.invoke(app, ["case", "bundle", case_id, "--out", str(out)], env=env)
+    assert result.exit_code == 0
+    assert out.exists()
+
+    with zipfile.ZipFile(out) as zf:
+        names = set(zf.namelist())
+        assert "report.md" in names
+        assert "report.html" in names
+        assert "case.json" in names
+        assert "audit.jsonl" in names
+        attachments = [n for n in names if n.startswith("attachments/")]
+        assert len(attachments) == 1
+        assert "Bundle case" in zf.read("report.md").decode()
+        audit_lines = zf.read("audit.jsonl").decode().strip().splitlines()
+        assert len(audit_lines) == 1  # only this case's entries
+        assert case_id in audit_lines[0]
+
+
+def test_case_bundle_missing_attachment_exits_1(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Bundle case", "example.com")
+    runner.invoke(app, ["case", "attach", case_id, str(_write_evidence(tmp_path))], env=env)
+    # delete the stored attachment from the repo
+    attachments = list((tmp_path / "cases" / "attachments").iterdir())
+    attachments[0].unlink()
+
+    result = runner.invoke(app, ["case", "bundle", case_id, "--out", str(tmp_path / "b.zip")], env=env)
+    assert result.exit_code == 1
+    assert "attachment missing" in result.output
+
+
+def test_case_bundle_default_out_name(tmp_path, monkeypatch):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Bundle case", "example.com")
+    monkeypatch.chdir(tmp_path)
+    result = runner.invoke(app, ["case", "bundle", case_id], env=env)
+    assert result.exit_code == 0
+    assert (tmp_path / f"{case_id}-bundle.zip").exists()

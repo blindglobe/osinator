@@ -58,3 +58,21 @@ def test_api_key_none_when_absent(tmp_path, monkeypatch, fake_keyring):
     cfg = config_mod.load(p)
     monkeypatch.delenv("HIBP_API_KEY", raising=False)
     assert cfg.api_key("hibp") is None
+
+
+def test_report_template_loaded(tmp_path):
+    p = tmp_path / "config.toml"
+    p.write_text(
+        'cases_repo = "/tmp/cases"\n'
+        '[report]\n'
+        'template = "/tmp/tpl.md.j2"\n'
+    )
+    cfg = config_mod.load(p)
+    assert cfg.report_template == Path("/tmp/tpl.md.j2")
+
+
+def test_report_template_default_none(tmp_path):
+    p = tmp_path / "config.toml"
+    p.write_text('cases_repo = "/tmp/cases"\n')
+    cfg = config_mod.load(p)
+    assert cfg.report_template is None

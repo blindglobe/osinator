@@ -84,6 +84,9 @@ osinator case report <case-id>                        # Markdown to stdout
 osinator case report <case-id> --out report.md
 osinator case report <case-id> --format html --out report.html
 osinator case report <case-id> --format pdf            # requires the pdf extra
+osinator case report <case-id> --format csv            # entities + evidence as CSV
+osinator case report <case-id> --template tpl.md.j2    # custom Markdown template
+osinator case bundle <case-id>                         # evidence bundle (zip)
 ```
 
 ### Tags & status
@@ -145,6 +148,46 @@ every attachment's SHA-256, and refuses to overwrite an existing case unless
 osinator case export <case-id> --out bundle.zip
 osinator case import bundle.zip          # or --force to overwrite
 ```
+
+### Evidence bundle
+
+`case bundle` writes a self-contained investigation artifact — the rendered
+reports, the raw attachments, the case JSON, and the audit-log entries tied
+to the case:
+
+```bash
+osinator case bundle <case-id>                    # writes <case-id>-bundle.zip
+osinator case bundle <case-id> --out bundle.zip
+```
+
+Zip contents: `report.md`, `report.html`, `case.json`, `attachments/<sha256>`
+for every recorded attachment, and `audit.jsonl` with this case's audit
+entries. Because it carries `case.json` + attachments, the bundle also
+imports cleanly with `case import` (extra members are ignored). The audit
+log stays local — bundling it is an explicit act; decide before sharing what
+the bundle contains.
+
+### CSV export & custom report templates
+
+`--format csv` exports the case's entities and evidence as CSV — one record
+per row (`record_type,source,query,fetched_at,type,value,notes,data`; entity
+rows fill type/value/notes, evidence rows fill source/query/fetched_at plus
+the raw evidence JSON in `data`).
+
+Markdown reports can use a custom Jinja2 template (context: `case`) — either
+per-run or via config:
+
+```bash
+osinator case report <case-id> --template my-template.md.j2
+```
+
+```toml
+[report]
+template = "/path/to/my-template.md.j2"
+```
+
+Custom templates apply to Markdown only; HTML/PDF always use the built-in
+templates so output stays self-contained and predictable.
 
 ### API keys
 
@@ -513,7 +556,8 @@ audit_log = "/path/to/audit.jsonl"
 - `source` — adapter name (`dns`, `rdap`, `subdomains`, `breach-db`, ...).
 - `query` — the raw query string as passed to the adapter.
 - `detail` — `case=<id>` when the lookup ran against a case, else empty; on
-  error, the exception message.
+  error, `case=<id> | <exception message>` when run against a case, else the
+  exception message.
 
 **Reading** — it's plain JSONL; any JSON-aware tool works. With `jq`:
 
@@ -626,7 +670,8 @@ src/osinator/
 ├── timeline.py         # chronological evidence view
 ├── graph.py            # entities → evidence → sources graph export (JSON/DOT)
 ├── case.py             # case model, JSON storage, schema validation
-├── report.py           # Jinja2 → Markdown / HTML / PDF
+├── report.py           # Jinja2 → Markdown / HTML / PDF / CSV (+ custom templates)
+├── bundle.py           # evidence bundle: reports + attachments + audit trail
 ├── adapters/
 │   ├── base.py         # BaseAdapter: ethics gate + audit + run()
 │   ├── example_dns.py  # example: passive DNS-over-HTTPS

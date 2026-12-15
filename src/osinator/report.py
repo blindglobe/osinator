@@ -1,7 +1,17 @@
-"""Markdown report generation from a validated case."""
+"""Report generation from a validated case: Markdown, HTML, PDF, CSV.
+
+Markdown rendering can use a custom Jinja2 template (config ``[report]
+template`` or ``--template``); HTML/PDF always use the built-in template so
+output stays self-contained and predictable.
+"""
 from __future__ import annotations
 
-from jinja2 import Environment, Template
+import csv
+import io
+import json
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, Template, select_autoescape
 
 TEMPLATE = Template("""\
 # {{ case.title }}
@@ -42,8 +52,55 @@ _no evidence recorded_
 """)
 
 
-def render(case: dict) -> str:
+def render(case: dict, template: Path | None = None) -> str:
+    """Render a case as Markdown.
+
+    With ``template``, render that Jinja2 file instead of the built-in one
+    (context: ``case``). Missing template files raise ``FileNotFoundError``.
+    """
+    if template is not None:
+        template = Path(template)
+        if not template.is_file():
+            raise FileNotFoundError(f"no such report template: {template}")
+        env = Environment(
+            # Markdown templates need no escaping; HTML/XML templates do.
+            autoescape=select_autoescape(default_for_string=False, default=False),
+            loader=FileSystemLoader(str(template.parent)),
+            trim_blocks=True,
+            lstrip_blocks=True,
+        )
+        return env.get_template(template.name).render(case=case)
     return TEMPLATE.render(case=case)
+
+
+def render_csv(case: dict) -> str:
+    """Render a case's entities and evidence as CSV — one record per row.
+
+    Columns: ``record_type,source,query,fetched_at,type,value,notes,data``.
+    Entity rows fill type/value/notes; evidence rows fill source/query/
+    fetched_at plus the raw evidence JSON in ``data``.
+    """
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["record_type", "source", "query", "fetched_at", "type", "value", "notes", "data"])
+    for e in case.get("entities", []):
+        writer.writerow(
+            ["entity", "", "", "", e.get("type", ""), e.get("value", ""), e.get("notes") or "", ""]
+        )
+    for ev in case.get("evidence", []):
+        writer.writerow(
+            [
+                "evidence",
+                ev.get("source", ""),
+                ev.get("query", ""),
+                ev.get("fetched_at", ""),
+                "",
+                "",
+                "",
+                json.dumps(ev.get("data", {})),
+            ]
+        )
+    return buf.getvalue()
 
 HTML_TEMPLATE = Environment(autoescape=True).from_string("""\
 <!DOCTYPE html>

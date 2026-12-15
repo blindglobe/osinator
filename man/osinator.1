@@ -9,7 +9,8 @@ osinator \- single-person CLI for OSINT investigations
 is a single-person CLI for OSINT investigations, designed to extend to small
 coordinated teams. It manages investigation cases (schema-validated JSON in a
 shared git repo), runs ethics-gated, audited OSINT lookups through pluggable
-adapters, extracts and normalizes entities, and renders Markdown/HTML/PDF reports.
+adapters, extracts and normalizes entities, and renders Markdown/HTML/PDF/CSV
+reports.
 .PP
 Every outbound query passes the ethics gate and is written to a mandatory,
 local-only audit log before it fires. API keys live in the OS keyring, never
@@ -23,8 +24,8 @@ feature reference see README.md.
 Configuration and the ethics gate.
 .TP
 .B case
-Case management (new, list, search, notes, attach, export, import, report,
-entities, provenance, timeline, graph).
+Case management (new, list, search, notes, attach, export, import, bundle,
+report, entities, provenance, timeline, graph).
 .TP
 .B repo
 Shared cases repo git workflow (init, status, pull, push).

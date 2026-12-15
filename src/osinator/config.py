@@ -49,6 +49,7 @@ class Config:
     provenance_dir: Path = field(default_factory=default_provenance_dir)
     ethics: Ethics = field(default_factory=Ethics)
     api_keys: dict[str, str] = field(default_factory=dict)  # name -> env var name
+    report_template: Path | None = None  # custom Jinja2 Markdown template
 
     def api_key(self, name: str) -> str | None:
         """Resolve an API key: configured env var first, then the OS keyring."""
@@ -75,6 +76,8 @@ def load(path: Path | None = None) -> Config:
     cases_repo = data.get("cases_repo")
     audit = data.get("audit_log")
     provenance = data.get("provenance_dir")
+    report = data.get("report", {})
+    template = report.get("template")
 
     return Config(
         path=p,
@@ -83,6 +86,7 @@ def load(path: Path | None = None) -> Config:
         provenance_dir=Path(provenance).expanduser() if provenance else default_provenance_dir(),
         ethics=ethics,
         api_keys=dict(data.get("api_keys", {})),
+        report_template=Path(template).expanduser() if template else None,
     )
 
 
@@ -97,6 +101,11 @@ cases_repo = "/path/to/osinator-cases"
 
 # Provenance model sidecar (local-only, derived data — rebuilt on demand).
 # provenance_dir = "/path/to/provenance"
+
+# Custom Markdown report template (Jinja2; context: `case`). HTML/PDF always
+# use the built-in templates.
+# [report]
+# template = "/path/to/report-template.md.j2"
 
 [ethics]
 enabled = true

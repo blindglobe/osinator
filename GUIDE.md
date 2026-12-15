@@ -169,12 +169,24 @@ osinator case report a1b2c3d4                       # Markdown to stdout
 osinator case report a1b2c3d4 --out report.md
 osinator case report a1b2c3d4 --format html --out report.html
 osinator case report a1b2c3d4 --format pdf          # writes <case-id>.pdf
+osinator case report a1b2c3d4 --format csv          # entities + evidence as CSV
+osinator case report a1b2c3d4 --template tpl.md.j2  # custom Markdown template
+osinator case bundle a1b2c3d4                       # evidence bundle (zip)
 ```
 
 HTML output is self-contained (inline CSS, no external assets) and renders
 offline. PDF output requires the optional `weasyprint` dependency — install
 with `pip install 'osinator[pdf]'` (or `pip install weasyprint`); without it,
 `--format pdf` fails with a clear message.
+
+Custom Markdown templates (Jinja2, context: `case`) can be passed with
+`--template` or set once in the config (`[report] template`). They apply to
+Markdown only — HTML/PDF keep the built-in templates.
+
+`case bundle` writes a self-contained evidence bundle: `report.md`,
+`report.html`, `case.json`, the raw attachments, and the audit-log entries
+tied to the case (`audit.jsonl`). The audit log stays local; bundling it is
+an explicit act — decide before sharing what the bundle contains.
 
 ## 6. Lookups (ethics-gated, audited)
 

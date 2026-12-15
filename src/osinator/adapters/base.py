@@ -59,7 +59,7 @@ class BaseAdapter:
                 action="query-error",
                 source=self.name,
                 query=query,
-                detail=str(exc),
+                detail=f"case={case_id} | {exc}" if case_id else str(exc),
             )
             raise
         audit.log(

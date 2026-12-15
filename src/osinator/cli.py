@@ -10,6 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 from . import __version__, adapters, keys
+from . import bundle as bundle_mod
 from . import case as case_mod
 from . import config as config_mod
 from . import doctor as doctor_mod
@@ -312,20 +313,37 @@ def case_import(
 @case_app.command("report")
 def case_report(
     case_id: str,
-    format: str = typer.Option("md", "--format", help="Output format: md, html, or pdf"),
+    format: str = typer.Option("md", "--format", help="Output format: md, html, pdf, or csv"),
     out: Path | None = typer.Option(None, "--out", help="Write to file instead of stdout"),
+    template: Path | None = typer.Option(None, "--template", help="Custom Jinja2 Markdown template (md format only)"),
 ):
-    """Render a case as Markdown, HTML, or PDF."""
+    """Render a case as Markdown, HTML, PDF, or CSV."""
     cfg = _cfg()
     case = case_mod.load_case(case_id, cfg.cases_repo)
     fmt = format.lower()
+    if template is not None and fmt != "md":
+        console.print("[red]--template applies to Markdown reports only[/red] (not html/pdf/csv).")
+        raise typer.Exit(2)
     if fmt == "md":
-        text = report_mod.render(case)
+        tpl = template or cfg.report_template
+        try:
+            text = report_mod.render(case, template=tpl)
+        except FileNotFoundError as exc:
+            console.print(f"[red]{exc}[/red]")
+            raise typer.Exit(1) from None
         if out:
             out.write_text(text)
             console.print(f"[green]Wrote[/green] {out}")
         else:
             console.print(text)
+        return
+    if fmt == "csv":
+        text = report_mod.render_csv(case)
+        if out:
+            out.write_text(text)
+            console.print(f"[green]Wrote[/green] {out}")
+        else:
+            console.print(text, markup=False, highlight=False)
         return
     if fmt == "html":
         text = report_mod.render_html(case)
@@ -345,8 +363,26 @@ def case_report(
         out.write_bytes(data)
         console.print(f"[green]Wrote[/green] {out}")
         return
-    console.print(f"[red]Unknown format:[/red] {format!r} (expected 'md', 'html', or 'pdf')")
+    console.print(f"[red]Unknown format:[/red] {format!r} (expected 'md', 'html', 'pdf', or 'csv')")
     raise typer.Exit(2)
+
+
+@case_app.command("bundle")
+def case_bundle(
+    case_id: str,
+    out: Path | None = typer.Option(None, "--out", help="Write the bundle here (default: <id>-bundle.zip)"),
+):
+    """Build an evidence bundle: reports + raw attachments + audit trail."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    out = out or Path(f"{case_id}-bundle.zip")
+    try:
+        bundle_mod.build_bundle(case, cfg.cases_repo, cfg.audit_log, out)
+    except FileNotFoundError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1) from None
+    console.print(f"[green]Bundled[/green] case {case_id} -> {out}")
+    console.print("[dim]Includes report.md, report.html, case.json, attachments/, and this case's audit entries.[/dim]")
 
 
 @case_app.command("entities")

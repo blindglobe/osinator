@@ -1,5 +1,9 @@
-"""Local tests for report rendering (Markdown / HTML / PDF)."""
+"""Local tests for report rendering (Markdown / HTML / PDF / CSV)."""
 from __future__ import annotations
+
+import csv
+import io
+import json
 
 import pytest
 
@@ -78,3 +82,56 @@ def test_render_pdf_requires_weasyprint():
         pytest.skip("weasyprint installed — error path not exercised")
     with pytest.raises(RuntimeError, match="weasyprint"):
         report.render_pdf(case_mod.new_case("T", "example.com", "tester"))
+
+
+def _sample_case():
+    case = case_mod.new_case("Acme investigation", "acme.com", "tester")
+    case["entities"] = [{"type": "domain", "value": "acme.com", "notes": "primary target"}]
+    case = case_mod.append_evidence(case, source="dns", query="acme.com", data={"Status": 0})
+    return case
+
+
+def test_render_csv_entities_and_evidence():
+    rows = list(csv.reader(io.StringIO(report.render_csv(_sample_case()))))
+    assert rows[0] == ["record_type", "source", "query", "fetched_at", "type", "value", "notes", "data"]
+    entity_rows = [r for r in rows[1:] if r[0] == "entity"]
+    evidence_rows = [r for r in rows[1:] if r[0] == "evidence"]
+    assert len(entity_rows) == 1
+    assert entity_rows[0][4:7] == ["domain", "acme.com", "primary target"]
+    assert len(evidence_rows) == 1
+    assert evidence_rows[0][1:3] == ["dns", "acme.com"]
+    assert evidence_rows[0][3]  # fetched_at present
+    assert json.loads(evidence_rows[0][7]) == {"Status": 0}
+
+
+def test_render_csv_empty_case_has_header_only():
+    rows = list(csv.reader(io.StringIO(report.render_csv(case_mod.new_case("T", "example.com", "tester")))))
+    assert len(rows) == 1
+
+
+def test_render_csv_quotes_special_chars():
+    case = case_mod.new_case("T", "example.com", "tester")
+    case["entities"] = [{"type": "note", "value": 'has, commas and "quotes"', "notes": ""}]
+    rows = list(csv.reader(io.StringIO(report.render_csv(case))))
+    assert rows[1][5] == 'has, commas and "quotes"'
+
+
+def test_render_custom_template(tmp_path):
+    tpl = tmp_path / "custom.md.j2"
+    tpl.write_text("# CUSTOM: {{ case.title }} — {{ case.target }}\n{% for e in case.entities %}- {{ e.value }}\n{% endfor %}")
+    case = _sample_case()
+    md = report.render(case, template=tpl)
+    assert "# CUSTOM: Acme investigation — acme.com" in md
+    assert "- acme.com" in md
+    # block tags on their own lines are trimmed
+    assert "\n\n" not in md.strip()
+
+
+def test_render_custom_template_default_unchanged(tmp_path):
+    case = _sample_case()
+    assert report.render(case) == report.TEMPLATE.render(case=case)
+
+
+def test_render_missing_template_raises(tmp_path):
+    with pytest.raises(FileNotFoundError, match="no such report template"):
+        report.render(_sample_case(), template=tmp_path / "nope.j2")
