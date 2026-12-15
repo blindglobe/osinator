@@ -26,6 +26,13 @@ Check the environment at any time:
 osinator config show
 ```
 
+Optional — enable tab-completion for your shell (bash/zsh), then restart the
+terminal:
+
+```bash
+osinator --install-completion
+```
+
 ## 2. Config and the ethics gate
 
 osinator reads `~/.config/osinator/config.toml` (or `$OSINATOR_CONFIG`). The

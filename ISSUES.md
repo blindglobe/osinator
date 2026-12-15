@@ -257,9 +257,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #30 — Shell completions
 **Labels**: epic, quality
-**Status**: open
+**Status**: closed
 **Description**: `osinator --install-completion`.
-**Acceptance criteria**: works for bash/zsh; docs
+**Acceptance criteria**:
+- [x] works for bash/zsh — Typer built-in; completion protocol tested for both (tests/test_completion.py)
+- [x] docs — README + GUIDE
 
 ### #31 — Man page / richer help
 **Labels**: epic, quality
@@ -391,7 +393,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   (test matrix + ruff + mypy) and a Python 3.14 minimum.
 - Tests: 151 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- Next step: #30 shell completions, #31 man page, #48 (automate cases repo setup). #32 (PyPI publishing) is on hold until v1.0.0.
+- Next step: #31 man page, #48 (automate cases repo setup). #32 (PyPI publishing) is on hold until v1.0.0.
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

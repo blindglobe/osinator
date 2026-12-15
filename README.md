@@ -55,6 +55,18 @@ dns = true                 # opt in per source
 Then `git init` the cases repo, add `.gitignore` entries for anything sensitive, and
 `git remote add origin <your-shared-repo>`.
 
+### Shell completion
+
+`osinator` ships tab-completion (Typer built-in) for bash and zsh:
+
+```bash
+osinator --install-completion    # install for the current shell
+osinator --show-completion       # print the script instead, to customize
+```
+
+Restart the terminal afterwards. Completion covers commands, subcommands, and
+options — e.g. `osinator case <TAB>` lists the case subcommands.
+
 ## Usage
 
 ```bash
