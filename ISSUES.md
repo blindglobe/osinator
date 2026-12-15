@@ -13,7 +13,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 ### #0 — Baseline release: v0.1.0
 **Labels**: epic, release
 **Status**: closed
-**Description**: Initial release — cases, pluggable adapters (passive DNS, RDAP, breach-db), Markdown reports, mandatory audit log, keyring key storage, git workflow, local/internet test split (36 local + 3 internet-marked), v0.1.0 tag.
+**Description**: Initial release — cases, pluggable adapters (passive DNS, RDAP, HIBP breach-db), Markdown reports, mandatory audit log, keyring key storage, git workflow, local/internet test split (36 local + 3 internet-marked), v0.1.0 tag.
 **Acceptance criteria**: all met — ✅
 
 ### #42 — Rename osint → osinator
@@ -21,6 +21,16 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 **Status**: closed
 **Description**: Rename product to avoid name-space clashing. Package, CLI, config dir, keyring service, env var, skill renamed; discipline term "OSINT" kept.
 **Acceptance criteria**: all met — ✅ (`2e0f72f`)
+
+## Done (v0.2.0)
+
+### #50 — Example-cases command
+**Labels**: epic, ux
+**Status**: closed
+**Description**: `osinator example-cases` — throwaway git cases repo in /tmp with example cases (`--clean` to remove).
+**Acceptance criteria**:
+- [x] Command creates the throwaway repo + example cases; `--clean` removes it
+- [x] Tests (tests/test_examples.py, CLI tests); documented in README + GUIDE
 
 ---
 
@@ -412,6 +422,6 @@ is parked in Epic 11 (future).
 
 ## Open questions
 
-- How many Epic 1 adapters before enrichment starts? — resolved: Epic 1 done with 5 (past the 3–4 cap)
-- Where does the graph/timeline live? — resolved: derived from evidence, not stored in case JSON
-- What does "decoys" mean for Epic 9? — resolved: false positives and false negatives for training; how they will be used is still to be defined. Generation is out of scope.
+- [x] How many Epic 1 adapters before enrichment starts? — resolved: Epic 1 done with 5 (past the 3–4 cap)
+- [x] Where does the graph/timeline live? — resolved: derived from evidence, not stored in case JSON
+- [x] What does "decoys" mean for Epic 9? — resolved: false positives and false negatives for training; how they will be used is still to be defined. Generation is out of scope.

@@ -39,6 +39,10 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - ✅ v0.1.0 tagged
 - ✅ Rename osint → osinator (avoid name-space clashing)
 
+## Done (v0.2.0)
+
+- ✅ Example-cases command (#50) (`osinator example-cases`) — throwaway git cases repo in /tmp with example cases, `--clean` to remove
+
 ## Epic 1 — Broaden collection
 
 - ✅ RDAP/WHOIS adapter (domain/IP ownership)
