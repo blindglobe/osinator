@@ -408,6 +408,82 @@ with a clear message.
 **Description**: Self-contained, offline interactive HTML dashboards via Plotly(express) with embedded plotly.js. Parked as future work — separate from Epic 4's basic reporting (which stays light and Pythonic).
 **Acceptance criteria**: self-contained HTML (embedded JS, no CDN); opens offline; tests
 
+## Epic 12 — Resilience & rate limiting
+
+### #51 — Retry with backoff for flaky sources
+**Labels**: epic, resilience
+**Status**: open
+**Description**: Retry with backoff + jitter for flaky sources (crt.sh, OTX) — addresses the known crt.sh instability.
+**Acceptance criteria**: retry policy per adapter; tests via `httpx.MockTransport`
+
+### #52 — Per-source rate limiting + response cache
+**Labels**: epic, resilience
+**Status**: open
+**Description**: Per-source rate limiting and a local response cache with TTL so re-runs don't re-hit APIs.
+**Acceptance criteria**: rate-limit config; cache TTL config; tests
+
+### #53 — Doctor: source health / cache state
+**Labels**: epic, resilience, quality
+**Status**: open
+**Description**: `osinator doctor` check: last-known source health / cache state.
+**Acceptance criteria**: doctor check; tests
+
+## Epic 13 — Cross-case intelligence
+
+### #54 — Cross-case pivot view
+**Labels**: epic, analysis
+**Status**: open
+**Description**: Pivot view: entities that appear in multiple cases — `osinator case pivot <entity>`.
+**Acceptance criteria**: pivot command; tests
+
+### #55 — Cross-case dedup index
+**Labels**: epic, analysis
+**Status**: open
+**Description**: Cross-case dedup index (content-addressed, rebuildable, local-only) — builds on Epic 2 normalization; no schema change.
+**Acceptance criteria**: index build/rebuild; local-only; tests
+
+## Epic 14 — Config & schema hardening
+
+### #56 — Config schema validation
+**Labels**: epic, quality, config
+**Status**: open
+**Description**: Validate `config.toml` against a JSON schema (like case files) with a helpful error message.
+**Acceptance criteria**: schema file; validation on load; tests
+
+### #57 — `osinator config check` + migration docs
+**Labels**: epic, quality, config
+**Status**: open
+**Description**: `osinator config check` (or fold into `doctor`); migration path + docs when the config schema evolves (version field).
+**Acceptance criteria**: check command; docs; tests
+
+## Epic 15 — Chain-of-custody export
+
+### #58 — Custody bundle export
+**Labels**: epic, compliance, reporting
+**Status**: open
+**Description**: Legal-grade bundle: evidence + audit trail + signatures + hash manifest — `osinator case export --custody`, reusing #19's bundle mechanics.
+**Acceptance criteria**: custody export command; manifest; tests
+
+### #59 — Custody bundle verification
+**Labels**: epic, compliance
+**Status**: open
+**Description**: Verify command that checks hashes/signatures of a received bundle.
+**Acceptance criteria**: verify command; tests
+
+## Epic 16 — Watchlist notifications
+
+### #60 — Notification targets
+**Labels**: epic, automation, notifications
+**Status**: open
+**Description**: Webhook/email notification targets for Epic 5 watchlist alerts; config-driven destinations.
+**Acceptance criteria**: destination config; tests (mocked)
+
+### #61 — Audited, ethics-gated delivery
+**Labels**: epic, automation, notifications, compliance
+**Status**: open
+**Description**: Delivery audited and ethics-gated like lookups (no silent outbound calls); secrets via keyring only.
+**Acceptance criteria**: audit entries for deliveries; ethics gate; tests
+
 ## Current status
 
 - Shipped: v0.2.1 (tagged `v0.2.1`) — cases, adapters (DNS, RDAP, subdomain
@@ -422,7 +498,7 @@ with a clear message.
   reports (#16).
 - Tests: 168 local + 8 internet-marked (local tests are the gate)
 - In progress: none — #16 (HTML/PDF reports) shipped in v0.2.1; Epic 4 remaining not started; Epic 7 complete except on-hold PyPI (#32)
-- Next step: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); #32 (PyPI) is on hold until v1.0.0.
+- Next step: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); then Epic 12 (resilience); #32 (PyPI) is on hold until v1.0.0. New proposed epics added: 12–16 (#51–#61).
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

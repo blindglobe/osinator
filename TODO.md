@@ -23,7 +23,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   reports (#16).
 - **Tests**: 168 local + 8 internet-marked (local tests are the gate)
 - **In progress**: none — #16 (HTML/PDF reports) shipped in v0.2.1; Epic 4 remaining not started; Epic 7 complete except on-hold PyPI (#32)
-- **Next step**: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); #32 (PyPI) is on hold until v1.0.0.
+- **Next step**: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); then Epic 12 (resilience); #32 (PyPI) is on hold until v1.0.0. New proposed epics added: 12–16 (#51–#61).
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -135,6 +135,33 @@ is parked in Epic 11 (future).
 - ⬜ Plotly (express) charts with embedded plotly.js — self-contained,
   offline interactive HTML dashboards (#49). Parked here, separate from
   Epic 4's basic reporting; reporting stays light and Pythonic.
+
+## Epic 12 — Resilience & rate limiting
+
+- ⬜ Retry with backoff + jitter for flaky sources (crt.sh, OTX) (#51)
+- ⬜ Per-source rate limiting + local response cache with TTL (#52)
+- ⬜ `osinator doctor` check: last-known source health / cache state (#53)
+- ⬜ Tests via `httpx.MockTransport` for retry paths (#51–#53)
+
+## Epic 13 — Cross-case intelligence
+
+- ⬜ Pivot view: entities appearing in multiple cases — `osinator case pivot <entity>` (#54)
+- ⬜ Cross-case dedup index (content-addressed, rebuildable, local-only) (#55)
+
+## Epic 14 — Config & schema hardening
+
+- ⬜ Validate `config.toml` against a JSON schema (like case files) with a helpful error message (#56)
+- ⬜ `osinator config check` / fold into `doctor`; migration path + docs when the schema evolves (#57)
+
+## Epic 15 — Chain-of-custody export
+
+- ⬜ Legal-grade bundle: evidence + audit trail + signatures + hash manifest — `osinator case export --custody` (#58)
+- ⬜ Verify command that checks hashes/signatures of a received bundle (#59)
+
+## Epic 16 — Watchlist notifications
+
+- ⬜ Notification targets for Epic 5 watchlist alerts — webhook/email, config-driven (#60)
+- ⬜ Delivery audited and ethics-gated like lookups; secrets via keyring only (#61)
 
 ## Open questions
 
