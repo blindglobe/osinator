@@ -11,7 +11,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Current status
 
-- **Shipped**: v0.2.0 (tagged `v0.2.0`) — cases, adapters (passive DNS, RDAP,
+- **Shipped**: v0.2.1 (tagged `v0.2.1`) — cases, adapters (passive DNS, RDAP,
   subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
@@ -19,9 +19,10 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   graph export (`osinator case graph`), Markdown/HTML/PDF reports, audit log, keyring
   key storage, git workflow, case search/filter, notes, tags/status, raw
   evidence attachments, export/import, example-cases command. v0.2.0 adds CI
-  (test matrix + ruff + mypy) and a Python 3.14 minimum.
-- **Tests**: 159 local + 8 internet-marked (local tests are the gate)
-- **In progress**: none — Epic 7 complete except on-hold PyPI (#32); Epic 4 underway (#16 done)
+  (test matrix + ruff + mypy) and a Python 3.14 minimum; v0.2.1 adds HTML/PDF
+  reports (#16).
+- **Tests**: 168 local + 8 internet-marked (local tests are the gate)
+- **In progress**: none — #16 (HTML/PDF reports) shipped in v0.2.1; Epic 4 remaining not started; Epic 7 complete except on-hold PyPI (#32)
 - **Next step**: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); #32 (PyPI) is on hold until v1.0.0.
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
@@ -42,6 +43,10 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 ## Done (v0.2.0)
 
 - ✅ Example-cases command (#50) (`osinator example-cases`) — throwaway git cases repo in /tmp with example cases, `--clean` to remove
+
+## Done (v0.2.1)
+
+- ✅ HTML and PDF reports (#16) — `osinator case report --format md|html|pdf`; HTML self-contained, PDF via optional `osinator[pdf]` extra
 
 ## Epic 1 — Broaden collection
 

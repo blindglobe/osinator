@@ -410,7 +410,7 @@ with a clear message.
 
 ## Current status
 
-- Shipped: v0.2.0 (tagged `v0.2.0`) — cases, adapters (DNS, RDAP, subdomain
+- Shipped: v0.2.1 (tagged `v0.2.1`) — cases, adapters (DNS, RDAP, subdomain
   enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
@@ -418,9 +418,10 @@ with a clear message.
   graph export (`osinator case graph`), Markdown/HTML/PDF reports, audit log, keyring
   storage, git workflow, case search/filter, notes, tags/status, raw
   evidence attachments, export/import, example-cases command. v0.2.0 adds CI
-  (test matrix + ruff + mypy) and a Python 3.14 minimum.
-- Tests: 159 local + 8 internet-marked (local tests are the gate)
-- In progress: none — Epic 7 complete except on-hold PyPI (#32); Epic 4 underway (#16 done)
+  (test matrix + ruff + mypy) and a Python 3.14 minimum; v0.2.1 adds HTML/PDF
+  reports (#16).
+- Tests: 168 local + 8 internet-marked (local tests are the gate)
+- In progress: none — #16 (HTML/PDF reports) shipped in v0.2.1; Epic 4 remaining not started; Epic 7 complete except on-hold PyPI (#32)
 - Next step: Epic 4 remaining (#17 CSV export, #18 custom templates, #19 evidence bundle); #32 (PyPI) is on hold until v1.0.0.
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
