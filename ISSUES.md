@@ -269,9 +269,10 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #32 — PyPI publishing
 **Labels**: epic, release
-**Status**: open
+**Status**: on-hold
 **Description**: Versioned releases + PyPI.
 **Acceptance criteria**: publish workflow; docs
+**Note**: On permanent hold until at least v1.0.0 (decision 2026-12-15). Revisit at v1.0.0.
 
 ### #33 — `osinator doctor`
 **Labels**: epic, quality
@@ -379,17 +380,18 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ## Current status
 
-- Shipped: v0.1.9 (tagged `v0.1.9`) — cases, adapters (DNS, RDAP, subdomain
+- Shipped: v0.2.0 (tagged `v0.2.0`) — cases, adapters (DNS, RDAP, subdomain
   enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
   (`osinator case provenance`), timeline view (`osinator case timeline`),
   graph export (`osinator case graph`), Markdown reports, audit log, keyring
   storage, git workflow, case search/filter, notes, tags/status, raw
-  evidence attachments, export/import, example-cases command
+  evidence attachments, export/import, example-cases command. v0.2.0 adds CI
+  (test matrix + ruff + mypy) and a Python 3.14 minimum.
 - Tests: 151 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- Next step: #30 shell completions, #31 man page, #48 (automate cases repo setup)
+- Next step: #30 shell completions, #31 man page, #48 (automate cases repo setup). #32 (PyPI publishing) is on hold until v1.0.0.
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

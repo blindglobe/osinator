@@ -1,6 +1,6 @@
 # TODO — tracked backlog
 
-Status legend: `⬜` not started · `🟡` in progress · `✅` done
+Status legend: `⬜` not started · `🟡` in progress · `✅` done · `⏸️` on hold
 
 Keep this file and `ISSUES.md` in sync — every item added, changed, or
 completed in one must be reflected in the other. See AGENTS.md → "Backlog sync".
@@ -11,17 +11,18 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Current status
 
-- **Shipped**: v0.1.9 (tagged `v0.1.9`) — cases, adapters (passive DNS, RDAP,
+- **Shipped**: v0.2.0 (tagged `v0.2.0`) — cases, adapters (passive DNS, RDAP,
   subdomain enumeration, ASN/geo, URLhaus, OTX, GitHub), entity extraction
   (`osinator extract`), normalization/dedup of evidence
   (`osinator case entities`), confidence scoring
   (`osinator case provenance`), timeline view (`osinator case timeline`),
   graph export (`osinator case graph`), Markdown reports, audit log, keyring
   key storage, git workflow, case search/filter, notes, tags/status, raw
-  evidence attachments, export/import, example-cases command
+  evidence attachments, export/import, example-cases command. v0.2.0 adds CI
+  (test matrix + ruff + mypy) and a Python 3.14 minimum.
 - **Tests**: 151 local + 8 internet-marked (local tests are the gate)
 - **In progress**: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- **Next step**: #30 shell completions, #31 man page, #48 (automate cases repo setup)
+- **Next step**: #30 shell completions, #31 man page, #48 (automate cases repo setup). #32 (PyPI publishing) is on hold until v1.0.0.
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -86,11 +87,11 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 7 — Quality & distribution
 
-- 🟡 Versioned release v0.1.0 (done) — remaining: CI test matrix, lint (ruff), type check (mypy), shell completions, man page, PyPI publishing, `osinator doctor`
+- 🟡 In progress — CI (#29) and `osinator doctor` (#33) done; remaining items below
 - ✅ CI: test matrix (local + internet-marked), lint, mypy
 - ⬜ Shell completions (`osinator --install-completion`)
 - ⬜ Man page / richer `--help`
-- ⬜ Versioned releases + PyPI publishing
+- ⏸️ Versioned releases + PyPI publishing (#32) — on hold until v1.0.0
 - ✅ `osinator doctor` — environment/config sanity check
 - ⬜ Automate cases repo setup (git init + remote wiring) — currently manual (see GUIDE.md §7.1); deferred
 
