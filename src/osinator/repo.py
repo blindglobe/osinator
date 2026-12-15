@@ -24,7 +24,7 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess:
             check=False,
         )
     except FileNotFoundError:
-        raise RepoError("git not found on PATH")
+        raise RepoError("git not found on PATH") from None
 
 
 def ensure_repo(repo: Path) -> None:

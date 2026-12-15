@@ -247,9 +247,13 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #29 — CI test matrix + lint + mypy
 **Labels**: epic, quality
-**Status**: open
+**Status**: closed
 **Description**: GitHub Actions: local + internet-marked tests, ruff, mypy.
-**Acceptance criteria**: CI green; config files
+**Acceptance criteria**:
+- [x] CI workflow: test matrix (ubuntu + macos, py3.14), ruff lint, mypy typecheck, internet tests (weekly/manual)
+- [x] ruff configured (py314, line-length 160) and clean
+- [x] mypy configured (python_version 3.14) and clean
+- [x] Python 3.14 minimum across repo (pyproject, README, AGENTS.md, doctor)
 
 ### #30 — Shell completions
 **Labels**: epic, quality
@@ -385,7 +389,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   evidence attachments, export/import, example-cases command
 - Tests: 151 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- Next step: #29 (CI test matrix + lint + mypy), then #30 shell completions / #31 man page
+- Next step: #30 shell completions, #31 man page, #48 (automate cases repo setup)
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

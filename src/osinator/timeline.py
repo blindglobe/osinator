@@ -7,7 +7,7 @@ the view can be traced back to the case file.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def _parse_ts(value: str) -> datetime | None:
@@ -18,7 +18,7 @@ def _parse_ts(value: str) -> datetime | None:
     except ValueError:
         return None
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt
 
 
@@ -43,7 +43,7 @@ def timeline_for_case(case: dict) -> list[dict]:
     def sort_key(entry):
         ts = entry["ts"]
         if ts is None:
-            return (1, datetime.max.replace(tzinfo=timezone.utc), entry["index"])
+            return (1, datetime.max.replace(tzinfo=UTC), entry["index"])
         return (0, ts, entry["index"])
 
     entries.sort(key=sort_key)

@@ -3,7 +3,7 @@
 ## What this project is
 
 `osinator` — a single-person CLI for OSINT investigations, designed to extend
-to small coordinated teams. Python 3.11+, managed with `uv`.
+to small coordinated teams. Python 3.14+, managed with `uv`.
 
 ## Setup
 

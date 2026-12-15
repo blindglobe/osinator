@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import case as case_mod
 
-DEFAULT_REPO = Path("/tmp/osinator-examples")
+DEFAULT_REPO = Path("/tmp/osinator-examples")  # noqa: S108 — documented throwaway path, see GUIDE.md
 
 
 def example_config_path(repo: Path) -> Path:

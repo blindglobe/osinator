@@ -4,13 +4,23 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import __version__, adapters, case as case_mod, config as config_mod, doctor as doctor_mod, examples as examples_mod, extract as extract_mod, graph as graph_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
+from . import __version__, adapters, keys
+from . import case as case_mod
+from . import config as config_mod
+from . import doctor as doctor_mod
+from . import examples as examples_mod
+from . import extract as extract_mod
+from . import graph as graph_mod
+from . import normalize as normalize_mod
+from . import provenance as provenance_mod
+from . import repo as repo_mod
+from . import report as report_mod
+from . import timeline as timeline_mod
 
 app = typer.Typer(
     help=f"Single-person CLI for OSINT investigations. v{__version__}",
@@ -56,7 +66,7 @@ def _cfg():
 
 
 @config_app.command("init")
-def config_init(path: Optional[Path] = typer.Option(None, "--path", help="Config file path")):
+def config_init(path: Path | None = typer.Option(None, "--path", help="Config file path")):
     """Write a starter config with the ethics gate enabled."""
     p = path or config_mod.default_config_path()
     if p.exists():
@@ -88,7 +98,7 @@ def config_show():
 @config_app.command("set-key")
 def config_set_key(
     name: str = typer.Argument(..., help="Key name (e.g. hibp)"),
-    value: Optional[str] = typer.Option(None, "--value", help="Value (omit to be prompted)"),
+    value: str | None = typer.Option(None, "--value", help="Value (omit to be prompted)"),
 ):
     """Store an API key in the OS keyring (never in the repo or config file)."""
     value = value or typer.prompt(f"API key for '{name}'", hide_input=True)
@@ -124,8 +134,8 @@ def config_keys():
 def case_new(
     title: str = typer.Option(..., help="Case title"),
     target: str = typer.Option(..., help="Investigation target (domain, person, org, IP...)"),
-    owner: Optional[str] = typer.Option(None, help="Owner (default: $USER)"),
-    tag: Optional[list[str]] = typer.Option(None, "--tag", help="Tag (repeatable)"),
+    owner: str | None = typer.Option(None, help="Owner (default: $USER)"),
+    tag: list[str] | None = typer.Option(None, "--tag", help="Tag (repeatable)"),
     status: str = typer.Option("open", "--status", help="open | closed | archived"),
 ):
     """Create a new case in the shared JSON repo."""
@@ -135,7 +145,7 @@ def case_new(
         case = case_mod.new_case(title=title, target=target, owner=owner, tags=tag, status=status)
     except ValueError as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(2)
+        raise typer.Exit(2) from None
     p = case_mod.save_case(case, cfg.cases_repo)
     console.print(f"[green]Created case[/green] {case['id']} -> {p}")
 
@@ -162,11 +172,11 @@ def case_list():
 
 @case_app.command("search")
 def case_search(
-    target: Optional[str] = typer.Option(None, "--target", help="Substring match on target (case-insensitive)"),
-    owner: Optional[str] = typer.Option(None, "--owner", help="Substring match on owner (case-insensitive)"),
-    title: Optional[str] = typer.Option(None, "--title", help="Substring match on title (case-insensitive)"),
-    case_id: Optional[str] = typer.Option(None, "--id", help="Exact case id"),
-    tag: Optional[list[str]] = typer.Option(None, "--tag", help="Require tag (repeatable; AND)"),
+    target: str | None = typer.Option(None, "--target", help="Substring match on target (case-insensitive)"),
+    owner: str | None = typer.Option(None, "--owner", help="Substring match on owner (case-insensitive)"),
+    title: str | None = typer.Option(None, "--title", help="Substring match on title (case-insensitive)"),
+    case_id: str | None = typer.Option(None, "--id", help="Exact case id"),
+    tag: list[str] | None = typer.Option(None, "--tag", help="Require tag (repeatable; AND)"),
     json_output: bool = typer.Option(False, "--json", help="Print machine-readable JSON"),
 ):
     """Search/filter cases in the shared repo."""
@@ -196,8 +206,8 @@ def case_search(
 @case_app.command("notes")
 def case_notes(
     case_id: str,
-    set_text: Optional[str] = typer.Option(None, "--set", help="Replace the notes with TEXT"),
-    append: Optional[str] = typer.Option(None, "--append", help="Append TEXT to the notes"),
+    set_text: str | None = typer.Option(None, "--set", help="Replace the notes with TEXT"),
+    append: str | None = typer.Option(None, "--append", help="Append TEXT to the notes"),
     clear: bool = typer.Option(False, "--clear", help="Clear the notes"),
 ):
     """View or edit free-text notes on a case."""
@@ -240,7 +250,7 @@ def case_attach(
         record = case_mod.attach_file(case, path, cfg.cases_repo)
     except FileNotFoundError as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     case_mod.save_case(case, cfg.cases_repo)
     console.print(f"[green]Attached[/green] {record['filename']} ({record['sha256'][:12]}…, {record['size']} bytes)")
 
@@ -267,7 +277,7 @@ def case_attachments(case_id: str):
 @case_app.command("export")
 def case_export(
     case_id: str,
-    out: Optional[Path] = typer.Option(None, "--out", help="Write the bundle here (default: <id>.zip)"),
+    out: Path | None = typer.Option(None, "--out", help="Write the bundle here (default: <id>.zip)"),
 ):
     """Export a case (JSON + attachments) as a portable bundle."""
     cfg = _cfg()
@@ -277,7 +287,7 @@ def case_export(
         case_mod.export_case(case, cfg.cases_repo, out)
     except FileNotFoundError as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     console.print(f"[green]Exported[/green] case {case_id} -> {out}")
 
 
@@ -292,15 +302,15 @@ def case_import(
         case = case_mod.import_case(bundle, cfg.cases_repo, force=force)
     except (FileNotFoundError, FileExistsError) as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     except (ValueError, KeyError, json.JSONDecodeError) as exc:
         console.print(f"[red]Invalid bundle:[/red] {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     console.print(f"[green]Imported[/green] case {case['id']} -> {case_mod.case_path(cfg.cases_repo, case['id'])}")
 
 
 @case_app.command("report")
-def case_report(case_id: str, out: Optional[Path] = typer.Option(None, "--out", help="Write to file instead of stdout")):
+def case_report(case_id: str, out: Path | None = typer.Option(None, "--out", help="Write to file instead of stdout")):
     """Render a case as Markdown."""
     cfg = _cfg()
     case = case_mod.load_case(case_id, cfg.cases_repo)
@@ -419,7 +429,7 @@ def case_timeline(
 def case_graph(
     case_id: str,
     format: str = typer.Option("dot", "--format", help="Output format: dot or json"),
-    output: Optional[Path] = typer.Option(None, "--output", help="Write to a file instead of stdout"),
+    output: Path | None = typer.Option(None, "--output", help="Write to a file instead of stdout"),
 ):
     """Export the case's graph: entities → evidence → sources (derived, not stored)."""
     cfg = _cfg()
@@ -449,7 +459,7 @@ def repo_status():
         result = repo_mod.status(cfg.cases_repo)
     except repo_mod.RepoError as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     if result == "clean":
         console.print("[green]clean[/green]")
     else:
@@ -464,13 +474,13 @@ def repo_pull():
         result = repo_mod.pull(cfg.cases_repo)
     except repo_mod.RepoError as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     console.print(f"[green]Pulled:[/green] {result}")
 
 
 @repo_app.command("push")
 def repo_push(
-    message: Optional[str] = typer.Option(None, "--message", "-m", help="Commit message (default: date)"),
+    message: str | None = typer.Option(None, "--message", "-m", help="Commit message (default: date)"),
 ):
     """Commit local changes to the shared cases repo and push."""
     cfg = _cfg()
@@ -478,14 +488,14 @@ def repo_push(
         result = repo_mod.commit_and_push(cfg.cases_repo, message)
     except repo_mod.RepoError as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     console.print(f"[green]Pushed:[/green] {result}")
 
 
 @app.command("example-cases")
 def example_cases(
     clean: bool = typer.Option(False, "--clean", help="Remove the example repo and its config"),
-    path: Optional[Path] = typer.Option(None, "--path", help="Where to create the repo (default: /tmp/osinator-examples)"),
+    path: Path | None = typer.Option(None, "--path", help="Where to create the repo (default: /tmp/osinator-examples)"),
 ):
     """Create a throwaway git cases repo in /tmp with example cases."""
     target = path or examples_mod.DEFAULT_REPO
@@ -499,7 +509,7 @@ def example_cases(
         examples_mod.create_example_repo(target)
     except FileExistsError as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     cfg = examples_mod.example_config_path(target)
     console.print(f"[green]Created[/green] example cases repo at {target}")
     console.print(f"Config: {cfg}")
@@ -541,7 +551,7 @@ def version():
 def lookup(
     source: str = typer.Option(..., help="Adapter name (e.g. dns)"),
     query: str = typer.Option(..., help="Query to run"),
-    case_id: Optional[str] = typer.Option(None, "--case", help="Attach evidence to this case"),
+    case_id: str | None = typer.Option(None, "--case", help="Attach evidence to this case"),
 ):
     """Run an adapter lookup (ethics-gated, audited)."""
     cfg = _cfg()
@@ -549,16 +559,16 @@ def lookup(
         adapter = adapters.get_adapter(source, cfg)
     except KeyError as exc:
         console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(2)
+        raise typer.Exit(2) from None
 
     try:
         result = adapter.run(query, case_id=case_id)
     except adapters.EthicsViolation as exc:
         console.print(f"[red]Ethics gate:[/red] {exc}")
-        raise typer.Exit(3)
-    except Exception as exc:
+        raise typer.Exit(3) from None
+    except Exception as exc:  # noqa: BLE001 — any adapter failure is a failed lookup
         console.print(f"[red]Lookup failed:[/red] {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
     if case_id:
         case = case_mod.load_case(case_id, cfg.cases_repo)
@@ -571,8 +581,8 @@ def lookup(
 
 @app.command("extract")
 def extract(
-    text: Optional[str] = typer.Argument(None, help="Free text to extract entities from"),
-    file: Optional[str] = typer.Option(
+    text: str | None = typer.Argument(None, help="Free text to extract entities from"),
+    file: str | None = typer.Option(
         None,
         "--file",
         "-f",
@@ -585,9 +595,9 @@ def extract(
     if file:
         try:
             text = extract_mod.read_source(file, audit_log=cfg.audit_log)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — any read failure is a failed extraction
             console.print(f"[red]Could not read source:[/red] {exc}")
-            raise typer.Exit(1)
+            raise typer.Exit(1) from None
     elif text is None:
         console.print("[red]Provide TEXT or --file.[/red]")
         raise typer.Exit(2)

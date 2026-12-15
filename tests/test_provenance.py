@@ -132,12 +132,11 @@ def test_load_rejects_bad_version(tmp_path):
 def test_save_rejects_malformed_doc(tmp_path):
     with pytest.raises(ValueError):
         provenance_mod.save_provenance({"version": 1, "case_id": "", "entities": []}, tmp_path)
-    with pytest.raises(ValueError):
+    with pytest.raises(TypeError):
         provenance_mod.save_provenance({"version": 1, "case_id": "x"}, tmp_path)
 
 
 def test_cli_case_provenance(tmp_path):
-    from typer.testing import CliRunner
 
     from osinator.cli import app
 

@@ -24,6 +24,6 @@ def delete_key(name: str) -> bool:
     """Delete a key. Returns True if something was deleted, False if not present."""
     try:
         keyring.delete_password(SERVICE, name)
-        return True
     except PasswordDeleteError:
         return False
+    return True

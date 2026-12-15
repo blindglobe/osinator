@@ -6,14 +6,14 @@ only relocated via the audit_log config key.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
 def log(path: Path, *, action: str, source: str, query: str, detail: str = "") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     entry = {
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "ts": datetime.now(UTC).isoformat(),
         "action": action,
         "source": source,
         "query": query,

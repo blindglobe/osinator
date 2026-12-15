@@ -6,7 +6,7 @@ import hashlib
 import json
 import uuid
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
 
@@ -20,7 +20,7 @@ def load_schema() -> dict:
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 STATUSES = ("open", "closed", "archived")
@@ -83,8 +83,8 @@ def list_cases(repo: Path) -> list[dict]:
     for p in sorted(cases_dir.glob("*.json")):
         try:
             out.append(validate(json.loads(p.read_text())))
-        except Exception:
-            continue  # skip malformed files; don't hide them silently in the UI
+        except Exception:  # noqa: BLE001, S112 — skip malformed files; doctor reports them
+            continue
     return out
 
 

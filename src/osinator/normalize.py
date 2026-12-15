@@ -43,10 +43,8 @@ def normalize_domain(value: str) -> str:
     v = (value or "").strip().lower().rstrip(".")
     if not v:
         raise ValueError("empty domain")
-    if v.startswith("*."):
-        v = v[2:]
-    if v.startswith("www."):
-        v = v[4:]
+    v = v.removeprefix("*.")
+    v = v.removeprefix("www.")
     if not v:
         raise ValueError("empty domain")
     return v

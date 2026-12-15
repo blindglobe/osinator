@@ -200,12 +200,25 @@ Point `cases_repo` in the config at the clone (`~/osinator-cases`), one clone
 per machine, and commit/push cases as you work. One file per case keeps
 merges clean. Audit logs never go in this repo — they stay local.
 
+### 7.2 Verifying the setup
+
+Once the repo is a git repo, confirm the whole chain works:
+
+```bash
+osinator doctor                    # the "cases repo is a git repository" check must PASS
+osinator repo status               # clean (or: your uncommitted changes)
+osinator case list                 # your cases appear
+```
+
+If `doctor` still fails, the `cases_repo` path in the config does not match
+where the repo actually lives — fix the config, not the repo.
+
 > **Automation deferred.** This setup is manual today. `osinator doctor` will
 > fail the "cases repo is a git repository" check until you do it — that is
 > expected. Automating it (`osinator repo init` or similar) is tracked as
 > backlog item #48.
 
-### 7.2 Using the repo
+### 7.3 Using the repo
 
 ```bash
 osinator repo status
@@ -215,7 +228,7 @@ osinator repo push
 
 Commit/push cases as you work — one file per case keeps merges clean.
 
-## 7.3 Doctor — sanity check
+## 7.4 Doctor — sanity check
 
 `osinator doctor` is a local, no-network checklist of your setup: Python
 version, git on PATH, config file parses, cases repo exists and is a git

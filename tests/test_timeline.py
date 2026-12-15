@@ -110,8 +110,6 @@ def test_cli_timeline_table_and_json(tmp_path):
 
 
 def test_cli_timeline_empty(tmp_path):
-    from osinator import case as case_mod
-    from osinator import config as config_mod
     from osinator.cli import app
 
     cfg = tmp_path / "config.toml"

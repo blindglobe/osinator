@@ -8,12 +8,12 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import subprocess
 import sys
 from dataclasses import dataclass
-from pathlib import Path
 
-from . import case as case_mod, config as config_mod, repo as repo_mod
+from . import case as case_mod
+from . import config as config_mod
+from . import repo as repo_mod
 
 
 @dataclass
@@ -25,8 +25,8 @@ class Check:
 
 
 def _python_version() -> Check:
-    ok = sys.version_info >= (3, 11)
-    return Check("Python >= 3.11", ok, sys.version.split()[0], hard=True)
+    ok = sys.version_info >= (3, 14)
+    return Check("Python >= 3.14", ok, sys.version.split()[0], hard=True)
 
 
 def _git_available() -> Check:
@@ -37,7 +37,7 @@ def _git_available() -> Check:
 def _config() -> tuple[config_mod.Config | None, Check]:
     try:
         cfg = config_mod.load()
-    except Exception as exc:  # TOML parse error or similar
+    except Exception as exc:  # noqa: BLE001 — any config failure is a hard config error
         return None, Check("config file parses", False, str(exc), hard=True)
     if not cfg.path.exists():
         return cfg, Check("config file", True, f"{cfg.path} (not found — using defaults)", hard=False)
@@ -107,7 +107,7 @@ def _case_files(cfg) -> Check:
         total += 1
         try:
             case_mod.validate(json.loads(p.read_text()))
-        except Exception:
+        except Exception:  # noqa: BLE001 — any validation failure marks the file invalid
             invalid.append(p.name)
     detail = f"{total - len(invalid)}/{total} valid"
     if invalid:

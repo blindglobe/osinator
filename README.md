@@ -21,7 +21,7 @@ because learning is fun, and fun is important.
 
 ## Install
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.14+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync          # creates .venv, installs pinned deps, installs osinator editable
@@ -549,6 +549,12 @@ The base class enforces the ethics gate and writes the audit entry before
 - API keys are never stored in the repo — they live in the OS keyring, or in
   an env var named in the config (`[api_keys] name = "MY_API_KEY"`). The
   config never holds a key value.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`): test matrix (ubuntu + macOS,
+Python 3.14), `ruff check`, `mypy`, plus the internet-marked tests weekly
+and on demand. Local tests are the gate on every push/PR.
 
 ## Tests
 

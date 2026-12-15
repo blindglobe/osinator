@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+import jsonschema
 import pytest
 
 from osinator import case as case_mod
@@ -19,7 +20,7 @@ def test_new_save_load_round_trip(tmp_path):
 def test_load_invalid_case_raises(tmp_path):
     (tmp_path / "cases").mkdir()
     (tmp_path / "cases" / "bad.json").write_text(json.dumps({"id": "bad"}))
-    with pytest.raises(Exception):
+    with pytest.raises(jsonschema.ValidationError):
         case_mod.load_case("bad", tmp_path)
 
 
@@ -75,12 +76,12 @@ def test_new_case_rejects_bad_status():
 def test_schema_rejects_bad_status_and_tags(tmp_path):
     c = case_mod.new_case("t", "tgt", "o", tags=["a", "b"], status="open")
     c["status"] = "bogus"
-    with pytest.raises(Exception):
+    with pytest.raises(jsonschema.ValidationError):
         case_mod.validate(c)
 
     c = case_mod.new_case("t", "tgt", "o", tags=["a", "b"], status="open")
     c["tags"] = ["a", "a"]
-    with pytest.raises(Exception):
+    with pytest.raises(jsonschema.ValidationError):
         case_mod.validate(c)
 
 
@@ -110,7 +111,7 @@ def test_new_case_defaults_notes():
 def test_schema_rejects_non_string_notes():
     c = case_mod.new_case("t", "tgt", "o")
     c["notes"] = 123
-    with pytest.raises(Exception):
+    with pytest.raises(jsonschema.ValidationError):
         case_mod.validate(c)
 
 
@@ -147,7 +148,6 @@ def test_attach_file_missing(tmp_path):
 
 
 def test_export_import_round_trip(tmp_path):
-    import zipfile
 
     repo = tmp_path / "repo"
     case = case_mod.new_case("Round trip", "example.com", "alice", tags=["infra"], status="closed")

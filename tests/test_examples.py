@@ -3,8 +3,6 @@
 in sync."""
 from __future__ import annotations
 
-import json
-
 from typer.testing import CliRunner
 
 from osinator.cli import app
@@ -88,6 +86,7 @@ def test_git_repo_structure_for_examples(git_cases_repo):
 
     assert (git_cases_repo / ".git").exists()
     status = subprocess.run(
-        ["git", "status", "--porcelain"], cwd=git_cases_repo, capture_output=True, text=True
+        ["git", "status", "--porcelain"],
+        cwd=git_cases_repo, capture_output=True, text=True, check=True,
     )
     assert status.returncode == 0

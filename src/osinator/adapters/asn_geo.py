@@ -20,7 +20,7 @@ class AsnGeoAdapter(BaseAdapter):
         try:
             ipaddress.ip_address(query)
         except ValueError:
-            raise ValueError(f"asn-geo requires an IP address, got: {query!r}")
+            raise ValueError(f"asn-geo requires an IP address, got: {query!r}") from None
 
         resp = self.client.get(f"https://ipwho.is/{query}")
         resp.raise_for_status()

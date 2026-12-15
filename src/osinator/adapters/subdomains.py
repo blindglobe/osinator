@@ -24,8 +24,8 @@ class SubdomainAdapter(BaseAdapter):
 
         names: set[str] = set()
         for record in data or []:
-            for name in record.get("name_value", "").splitlines():
-                name = name.strip().lower().rstrip(".")
+            for raw_name in record.get("name_value", "").splitlines():
+                name = raw_name.strip().lower().rstrip(".")
                 if not name:
                     continue
                 if name == query or name.endswith(f".{query}"):

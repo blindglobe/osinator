@@ -21,7 +21,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   evidence attachments, export/import, example-cases command
 - **Tests**: 151 local + 8 internet-marked (local tests are the gate)
 - **In progress**: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- **Next step**: #29 (CI test matrix + lint + mypy), then #30 shell completions / #31 man page
+- **Next step**: #30 shell completions, #31 man page, #48 (automate cases repo setup)
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -87,7 +87,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 ## Epic 7 — Quality & distribution
 
 - 🟡 Versioned release v0.1.0 (done) — remaining: CI test matrix, lint (ruff), type check (mypy), shell completions, man page, PyPI publishing, `osinator doctor`
-- ⬜ CI: test matrix (local + internet-marked), lint, mypy
+- ✅ CI: test matrix (local + internet-marked), lint, mypy
 - ⬜ Shell completions (`osinator --install-completion`)
 - ⬜ Man page / richer `--help`
 - ⬜ Versioned releases + PyPI publishing

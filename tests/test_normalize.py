@@ -19,7 +19,7 @@ def test_normalize_domain_rules():
 
 def test_normalize_url_rules():
     assert normalize_mod.normalize_url("HTTPS://Example.COM/path") == "https://example.com/path"
-    assert normalize_mod.normalize_url("https://example.com/path/") == "https://example.com/path/"  # non-empty trailing slash kept
+    assert normalize_mod.normalize_url("https://example.com/path/") == "https://example.com/path/"  # trailing slash kept
     assert normalize_mod.normalize_url("https://example.com/") == "https://example.com"
     assert normalize_mod.normalize_url("http://example.com:80/a") == "http://example.com/a"
     assert normalize_mod.normalize_url("https://example.com:443/a") == "https://example.com/a"

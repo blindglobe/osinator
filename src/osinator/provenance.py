@@ -59,7 +59,7 @@ normalize.merge_key().
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from . import normalize as normalize_mod
@@ -98,7 +98,7 @@ def structured_record(
     return {
         "source": str(source).strip(),
         "query": str(query).strip(),
-        "fetched_at": canon if canon else (fetched_at or ""),
+        "fetched_at": canon or (fetched_at or ""),
         "evidence_index": evidence_index,
         "extraction": ext,
     }
@@ -200,8 +200,8 @@ def _canonical_timestamp(value: str) -> str | None:
     except ValueError:
         return None
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc).isoformat()
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC).isoformat()
 
 
 def cleanup_provenance(records: list[dict]) -> list[dict]:
@@ -267,7 +267,7 @@ def save_provenance(doc: dict, directory: Path) -> Path:
     if not doc.get("case_id"):
         raise ValueError("provenance document is missing case_id")
     if not isinstance(doc.get("entities"), list):
-        raise ValueError("provenance document is missing entities")
+        raise TypeError("provenance document is missing entities")
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     p = provenance_path(directory, doc["case_id"])
@@ -289,5 +289,5 @@ def load_provenance(case_id: str, directory: Path) -> list[dict] | None:
         raise ValueError(f"provenance file {p} is for case {doc.get('case_id')!r}, not {case_id!r}")
     entities = doc.get("entities")
     if not isinstance(entities, list):
-        raise ValueError(f"malformed provenance file {p}: 'entities' is not a list")
+        raise TypeError(f"malformed provenance file {p}: 'entities' is not a list")
     return entities
