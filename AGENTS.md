@@ -122,6 +122,8 @@ To bump:
    (e.g. `v0.1.1 — subdomain enumeration adapter`).
 
 Never tag without bumping the version. Do not edit `uv.lock` by hand.
+**Never push** releases, tags, or commits yourself — leave all pushes to the
+project owner.
 
 ## Team workflow
 

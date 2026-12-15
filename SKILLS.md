@@ -28,7 +28,8 @@ The version is single-sourced in `src/osinator/__init__.py` (`__version__`);
 `__version__`, run `uv lock && uv sync`, run `uv run pytest`, commit
 (`chore: bump version to X.Y.Z`), then tag the bump commit with an annotated
 tag `vX.Y.Z`. Never tag without bumping the version; never hand-edit
-`uv.lock`. Full steps in `AGENTS.md` → "Releases".
+`uv.lock`. Never push releases or tags — leave all pushes to the project
+owner. Full steps in `AGENTS.md` → "Releases".
 
 ## Backlog sync
 
