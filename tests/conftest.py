@@ -56,3 +56,26 @@ def tmp_config(tmp_path):
         return cfg
 
     return _make
+
+
+@pytest.fixture
+def git_cases_repo(tmp_path):
+    """A git-initialized cases repo in /tmp, cleaned up after the test.
+
+    Yields the repo Path. Use it for examples, illustrations, and anything
+    that needs a real (throwaway) cases repo — never a persistent one.
+    """
+    import shutil
+    import subprocess
+
+    repo = tmp_path / "cases"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(
+        ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com",
+         "commit", "-q", "--allow-empty", "-m", "init"],
+        cwd=repo, check=True,
+    )
+    yield repo
+    shutil.rmtree(repo, ignore_errors=True)
