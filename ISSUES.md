@@ -161,6 +161,10 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ## Epic 4 — Reporting & output
 
+Keep reporting basic, fast, simple, and in character with the CLI's simple
+Python nature — no heavy dashboard frameworks here. Interactive dashboarding
+is parked in Epic 11 (future).
+
 ### #16 — HTML and PDF reports
 **Labels**: epic, reporting
 **Status**: open
@@ -380,6 +384,14 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 **Status**: open
 **Description**: Document GPG/age key management — home dir, OS keyring integration, team key distribution.
 **Acceptance criteria**: docs; key-management commands or examples; tests
+
+## Epic 11 — Interactive Dashboarding (future)
+
+### #49 — Plotly (express) with embedded plotly.js
+**Labels**: epic, dashboarding
+**Status**: open
+**Description**: Self-contained, offline interactive HTML dashboards via Plotly(express) with embedded plotly.js. Parked as future work — separate from Epic 4's basic reporting (which stays light and Pythonic).
+**Acceptance criteria**: self-contained HTML (embedded JS, no CDN); opens offline; tests
 
 ## Current status
 

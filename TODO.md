@@ -65,6 +65,10 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 4 — Reporting & output
 
+Keep reporting basic, fast, simple, and in character with the CLI's simple
+Python nature — no heavy dashboard frameworks here. Interactive dashboarding
+is parked in Epic 11 (future).
+
 - ⬜ HTML and PDF reports (Jinja2 → HTML; PDF via weasyprint or wkhtmltopdf)
 - ⬜ CSV export of entities/evidence
 - ⬜ Custom report templates
@@ -116,6 +120,12 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - ⬜ Encrypt audit log (optional, opt-in)
 - ⬜ Encrypt case records (optional, opt-in, team-phase — GPG or age)
 - ⬜ Key management docs (GPG home/keyring, team distribution)
+
+## Epic 11 — Interactive Dashboarding (future)
+
+- ⬜ Plotly (express) charts with embedded plotly.js — self-contained,
+  offline interactive HTML dashboards (#49). Parked here, separate from
+  Epic 4's basic reporting; reporting stays light and Pythonic.
 
 ## Open questions
 
