@@ -20,7 +20,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   key storage, git workflow
 - **Tests**: 113 local + 8 internet-marked (local tests are the gate)
 - **In progress**: Epic 2 — Enrichment & analysis (5 of 5 done — Epic 2 complete)
-- **Next step**: Epic 3 — Case UX & storage (#11 in progress; `--tag` pending #13)
+- **Next step**: Epic 3 — Case UX & storage (#11 done; remaining: #12 notes, #14 attachments, #15 export/import)
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -55,9 +55,9 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 
 ## Epic 3 — Case UX & storage
 
-- 🟡 Case search/filter (`osinator case search --target`, `--owner`, `--title`, `--id`) — `--tag` blocked on #13 (tags are a schema extension)
+- ✅ Case search/filter (`osinator case search --target`, `--owner`, `--title`, `--id`, `--tag`)
 - ⬜ Notes/annotations per case
-- ⬜ Tags, status (open/closed/archived)
+- ✅ Tags, status (open/closed/archived)
 - ⬜ Raw evidence attachments (content-addressed, in the cases repo)
 - ⬜ `osinator case export` / `import` (portable bundle: JSON + evidence zip)
 

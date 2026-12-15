@@ -273,3 +273,52 @@ def test_case_search_json(tmp_path):
     assert len(data) == 1
     assert data[0]["title"] == "Alpha target"
     assert data[0]["target"] == "alpha.com"
+
+
+def test_case_new_with_tags_and_status(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(
+        app,
+        ["case", "new", "--title", "Tagged case", "--target", "example.com",
+         "--tag", "infra", "--tag", "vpn", "--status", "closed"],
+        env=env,
+    )
+    assert result.exit_code == 0
+    case_id = result.output.split("Created case")[1].split()[0].strip()
+
+    result = runner.invoke(app, ["case", "search", "--id", case_id, "--json"], env=env)
+    import json
+
+    data = json.loads(result.output)
+    assert data[0]["status"] == "closed"
+    assert data[0]["tags"] == ["infra", "vpn"]
+
+
+def test_case_new_rejects_bad_status(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(
+        app,
+        ["case", "new", "--title", "T", "--target", "t.com", "--status", "bogus"],
+        env=env,
+    )
+    assert result.exit_code == 2
+    assert "status must be one of" in result.output
+
+
+def test_case_search_by_tag(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    _create_case(tmp_path, env, "Alpha", "alpha.com", owner="alice")
+    result = runner.invoke(
+        app,
+        ["case", "new", "--title", "Tagged", "--target", "beta.org", "--tag", "infra"],
+        env=env,
+    )
+    assert result.exit_code == 0
+
+    result = runner.invoke(app, ["case", "search", "--tag", "infra"], env=env)
+    assert result.exit_code == 0
+    assert "Tagged" in result.output
+    assert "Alpha" not in result.output

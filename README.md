@@ -61,12 +61,29 @@ Then `git init` the cases repo, add `.gitignore` entries for anything sensitive,
 osinator config show                                  # effective config
 osinator case new --title "Acme investigation" --target acme.com
 osinator case list
-osinator case search --target acme.com            # filter by target/owner/title/id
+osinator case search --target acme.com            # filter by target/owner/title/id/tag
 osinator case search --owner alice --json
+osinator case search --tag infra --tag vpn        # case must carry all tags
 osinator lookup --source dns --query acme.com --case <case-id>
 osinator case report <case-id>                        # Markdown to stdout
 osinator case report <case-id> --out report.md
 ```
+
+### Tags & status
+
+Cases carry optional `tags` (free-form labels) and a `status`
+(`open` | `closed` | `archived`, default `open`). They are additive to the
+schema — case files written before this change (without the fields) still
+validate; `search` treats missing tags/status as empty/`open`.
+
+```bash
+osinator case new --title "Acme investigation" --target acme.com \
+    --tag infra --tag vpn --status open
+osinator case search --tag infra
+```
+
+Changing the schema is a breaking change for teammates — see
+`src/osinator/schema/case.schema.json`.
 
 ### API keys
 

@@ -125,11 +125,17 @@ def case_new(
     title: str = typer.Option(..., help="Case title"),
     target: str = typer.Option(..., help="Investigation target (domain, person, org, IP...)"),
     owner: Optional[str] = typer.Option(None, help="Owner (default: $USER)"),
+    tag: Optional[list[str]] = typer.Option(None, "--tag", help="Tag (repeatable)"),
+    status: str = typer.Option("open", "--status", help="open | closed | archived"),
 ):
     """Create a new case in the shared JSON repo."""
     cfg = _cfg()
     owner = owner or os.environ.get("USER", "unknown")
-    case = case_mod.new_case(title=title, target=target, owner=owner)
+    try:
+        case = case_mod.new_case(title=title, target=target, owner=owner, tags=tag, status=status)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(2)
     p = case_mod.save_case(case, cfg.cases_repo)
     console.print(f"[green]Created case[/green] {case['id']} -> {p}")
 
@@ -147,9 +153,10 @@ def case_list():
     t.add_column("title")
     t.add_column("target")
     t.add_column("owner")
+    t.add_column("status")
     t.add_column("evidence", justify="right")
     for c in cases:
-        t.add_row(c["id"], c["title"], c["target"], c["owner"], str(len(c["evidence"])))
+        t.add_row(c["id"], c["title"], c["target"], c["owner"], c.get("status", "open"), str(len(c["evidence"])))
     console.print(t)
 
 
@@ -159,16 +166,14 @@ def case_search(
     owner: Optional[str] = typer.Option(None, "--owner", help="Substring match on owner (case-insensitive)"),
     title: Optional[str] = typer.Option(None, "--title", help="Substring match on title (case-insensitive)"),
     case_id: Optional[str] = typer.Option(None, "--id", help="Exact case id"),
+    tag: Optional[list[str]] = typer.Option(None, "--tag", help="Require tag (repeatable; AND)"),
     json_output: bool = typer.Option(False, "--json", help="Print machine-readable JSON"),
 ):
-    """Search/filter cases in the shared repo.
-
-    Note: --tag is not available yet — tags are a schema extension tracked in #13.
-    """
+    """Search/filter cases in the shared repo."""
     cfg = _cfg()
     cases = case_mod.list_cases(cfg.cases_repo)
     matches = case_mod.search_cases(
-        cases, target=target, owner=owner, title=title, case_id=case_id
+        cases, target=target, owner=owner, title=title, case_id=case_id, tags=tag
     )
     if json_output:
         console.print(json.dumps(matches, indent=2), markup=False)
@@ -181,9 +186,10 @@ def case_search(
     t.add_column("title")
     t.add_column("target")
     t.add_column("owner")
+    t.add_column("status")
     t.add_column("evidence", justify="right")
     for c in matches:
-        t.add_row(c["id"], c["title"], c["target"], c["owner"], str(len(c["evidence"])))
+        t.add_row(c["id"], c["title"], c["target"], c["owner"], c.get("status", "open"), str(len(c["evidence"])))
     console.print(t)
 
 

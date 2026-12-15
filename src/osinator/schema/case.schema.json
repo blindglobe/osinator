@@ -11,6 +11,17 @@
     "owner": {"type": "string", "minLength": 1},
     "created_at": {"type": "string", "format": "date-time"},
     "updated_at": {"type": "string", "format": "date-time"},
+    "tags": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true,
+      "description": "Free-form labels for filtering cases."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["open", "closed", "archived"],
+      "description": "Case lifecycle state."
+    },
     "entities": {
       "type": "array",
       "items": {

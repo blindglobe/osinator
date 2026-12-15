@@ -55,3 +55,48 @@ def test_search_cases_filters():
     assert [c["id"] for c in case_mod.search_cases(cases, case_id="b2")] == ["b2"]
     assert case_mod.search_cases(cases, target="alpha", owner="bob") == []
     assert case_mod.search_cases(cases) == cases
+
+
+def test_new_case_defaults_and_tags():
+    c = case_mod.new_case("t", "tgt", "o")
+    assert c["status"] == "open"
+    assert c["tags"] == []
+
+    c = case_mod.new_case("t", "tgt", "o", tags=["beta", "alpha", "beta"], status="closed")
+    assert c["status"] == "closed"
+    assert c["tags"] == ["alpha", "beta"]  # deduped + sorted
+
+
+def test_new_case_rejects_bad_status():
+    with pytest.raises(ValueError, match="status must be one of"):
+        case_mod.new_case("t", "tgt", "o", status="bogus")
+
+
+def test_schema_rejects_bad_status_and_tags(tmp_path):
+    c = case_mod.new_case("t", "tgt", "o", tags=["a", "b"], status="open")
+    c["status"] = "bogus"
+    with pytest.raises(Exception):
+        case_mod.validate(c)
+
+    c = case_mod.new_case("t", "tgt", "o", tags=["a", "b"], status="open")
+    c["tags"] = ["a", "a"]
+    with pytest.raises(Exception):
+        case_mod.validate(c)
+
+
+def test_schema_accepts_legacy_case_without_tags_status():
+    c = case_mod.new_case("t", "tgt", "o")
+    del c["tags"], c["status"]
+    case_mod.validate(c)  # must still validate
+
+
+def test_search_cases_tags():
+    cases = [
+        {"id": "a1", "title": "Alpha", "target": "alpha.com", "owner": "alice", "tags": ["infra", "vpn"]},
+        {"id": "b2", "title": "Beta", "target": "beta.org", "owner": "bob", "tags": ["vpn"]},
+        {"id": "c3", "title": "Gamma", "target": "gamma.net", "owner": "alice"},  # no tags
+    ]
+    assert [c["id"] for c in case_mod.search_cases(cases, tags=["vpn"])] == ["a1", "b2"]
+    assert [c["id"] for c in case_mod.search_cases(cases, tags=["infra", "vpn"])] == ["a1"]
+    assert [c["id"] for c in case_mod.search_cases(cases, tags=["VPN"])] == ["a1", "b2"]
+    assert case_mod.search_cases(cases, tags=["missing"]) == []

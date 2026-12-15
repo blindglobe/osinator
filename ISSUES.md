@@ -116,12 +116,11 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #11 — Case search/filter
 **Labels**: epic, ux
-**Status**: in progress
+**Status**: closed
 **Description**: `osinator case search --tag`, `--target`.
 **Acceptance criteria**:
-- [x] `case search` command with filter flags (`--target`, `--owner`, `--title`, `--id`, `--json`)
+- [x] `case search` command with filter flags (`--target`, `--owner`, `--title`, `--id`, `--tag`, `--json`)
 - [x] Tests (CLI + unit)
-- [ ] `--tag` filter — blocked on #13 (tags are a schema extension; not yet in the schema)
 
 ### #12 — Notes/annotations per case
 **Labels**: epic, ux
@@ -131,9 +130,12 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #13 — Tags, status
 **Labels**: epic, ux
-**Status**: open
+**Status**: closed
 **Description**: Tags + open/closed/archived status.
-**Acceptance criteria**: schema extension documented; tests
+**Acceptance criteria**:
+- [x] Schema extension (additive: optional `tags` + `status`; legacy files still validate)
+- [x] `case new --tag`/`--status`; `case search --tag`; status column in list/search
+- [x] Schema change documented (README); tests
 
 ### #14 — Raw evidence attachments
 **Labels**: epic, ux
@@ -360,7 +362,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   storage, git workflow
 - Tests: 113 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 2 — Enrichment & analysis (5 of 5 done — Epic 2 complete)
-- Next step: Epic 3 — Case UX & storage (#11 in progress; `--tag` pending #13)
+- Next step: Epic 3 — Case UX & storage (#11 and #13 done; remaining: #12 notes, #14 attachments, #15 export/import)
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

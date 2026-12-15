@@ -21,7 +21,19 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def new_case(title: str, target: str, owner: str) -> dict:
+STATUSES = ("open", "closed", "archived")
+
+
+def new_case(
+    title: str,
+    target: str,
+    owner: str,
+    *,
+    tags: list[str] | None = None,
+    status: str = "open",
+) -> dict:
+    if status not in STATUSES:
+        raise ValueError(f"status must be one of {STATUSES}, got {status!r}")
     now = now_iso()
     return {
         "id": uuid.uuid4().hex[:8],
@@ -30,6 +42,8 @@ def new_case(title: str, target: str, owner: str) -> dict:
         "owner": owner,
         "created_at": now,
         "updated_at": now,
+        "tags": sorted(set(tags or [])),
+        "status": status,
         "entities": [],
         "evidence": [],
     }
@@ -85,9 +99,12 @@ def search_cases(
     owner: str | None = None,
     title: str | None = None,
     case_id: str | None = None,
+    tags: list[str] | None = None,
 ) -> list[dict]:
     """Filter cases. `case_id` is exact; `target`/`owner`/`title` are
-    case-insensitive substring matches. All filters combine (AND)."""
+    case-insensitive substring matches; `tags` is a case-insensitive exact
+    match on each listed tag (a case must carry all of them — AND).
+    All filters combine (AND)."""
     out = []
     for c in cases:
         if case_id is not None and c["id"] != case_id:
@@ -98,5 +115,9 @@ def search_cases(
             continue
         if target is not None and target.lower() not in c["target"].lower():
             continue
+        if tags:
+            case_tags = {t.lower() for t in c.get("tags", [])}
+            if not all(t.lower() in case_tags for t in tags):
+                continue
         out.append(c)
     return out
