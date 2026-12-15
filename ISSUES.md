@@ -124,9 +124,12 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #12 — Notes/annotations per case
 **Labels**: epic, ux
-**Status**: open
+**Status**: closed
 **Description**: Free-text notes per case, schema-validated.
-**Acceptance criteria**: notes in schema (breaking change → document); tests
+**Acceptance criteria**:
+- [x] Optional `notes` field in schema (additive, non-breaking; legacy files still validate)
+- [x] `case notes` command (`--set` / `--append` / `--clear`)
+- [x] Schema change documented (README); tests
 
 ### #13 — Tags, status
 **Labels**: epic, ux
@@ -362,7 +365,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   storage, git workflow
 - Tests: 113 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 2 — Enrichment & analysis (5 of 5 done — Epic 2 complete)
-- Next step: Epic 3 — Case UX & storage (#11 and #13 done; remaining: #12 notes, #14 attachments, #15 export/import)
+- Next step: Epic 3 — Case UX & storage (#11, #12, #13 done; remaining: #14 attachments, #15 export/import)
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

@@ -44,6 +44,7 @@ def new_case(
         "updated_at": now,
         "tags": sorted(set(tags or [])),
         "status": status,
+        "notes": "",
         "entities": [],
         "evidence": [],
     }

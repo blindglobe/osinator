@@ -64,6 +64,8 @@ osinator case list
 osinator case search --target acme.com            # filter by target/owner/title/id/tag
 osinator case search --owner alice --json
 osinator case search --tag infra --tag vpn        # case must carry all tags
+osinator case notes <case-id>                    # view notes
+osinator case notes <case-id> --append "second line"
 osinator lookup --source dns --query acme.com --case <case-id>
 osinator case report <case-id>                        # Markdown to stdout
 osinator case report <case-id> --out report.md
@@ -84,6 +86,19 @@ osinator case search --tag infra
 
 Changing the schema is a breaking change for teammates — see
 `src/osinator/schema/case.schema.json`.
+
+### Notes
+
+Cases carry an optional free-text `notes` field (schema-validated, optional —
+legacy case files without it still validate). Use `case notes` to view or
+edit it: `--set` replaces, `--append` appends a line, `--clear` empties it.
+
+```bash
+osinator case notes <case-id>
+osinator case notes <case-id> --set "first line"
+osinator case notes <case-id> --append "second line"
+osinator case notes <case-id> --clear
+```
 
 ### API keys
 

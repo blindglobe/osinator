@@ -193,6 +193,41 @@ def case_search(
     console.print(t)
 
 
+@case_app.command("notes")
+def case_notes(
+    case_id: str,
+    set_text: Optional[str] = typer.Option(None, "--set", help="Replace the notes with TEXT"),
+    append: Optional[str] = typer.Option(None, "--append", help="Append TEXT to the notes"),
+    clear: bool = typer.Option(False, "--clear", help="Clear the notes"),
+):
+    """View or edit free-text notes on a case."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    if clear and (set_text is not None or append is not None):
+        console.print("[red]--clear cannot be combined with --set/--append.[/red]")
+        raise typer.Exit(2)
+    if set_text is not None and append is not None:
+        console.print("[red]--set and --append are mutually exclusive.[/red]")
+        raise typer.Exit(2)
+    if clear:
+        case["notes"] = ""
+    elif set_text is not None:
+        case["notes"] = set_text
+    elif append is not None:
+        existing = case.get("notes", "").strip()
+        case["notes"] = f"{existing}\n{append}" if existing else append
+    else:
+        notes = case.get("notes", "")
+        if not notes:
+            console.print("[yellow]No notes.[/yellow]")
+            return
+        console.print(notes)
+        return
+    case["updated_at"] = case_mod.now_iso()
+    case_mod.save_case(case, cfg.cases_repo)
+    console.print(f"[green]Updated notes[/green] for case {case_id}")
+
+
 @case_app.command("report")
 def case_report(case_id: str, out: Optional[Path] = typer.Option(None, "--out", help="Write to file instead of stdout")):
     """Render a case as Markdown."""

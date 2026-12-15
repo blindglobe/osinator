@@ -100,3 +100,21 @@ def test_search_cases_tags():
     assert [c["id"] for c in case_mod.search_cases(cases, tags=["infra", "vpn"])] == ["a1"]
     assert [c["id"] for c in case_mod.search_cases(cases, tags=["VPN"])] == ["a1", "b2"]
     assert case_mod.search_cases(cases, tags=["missing"]) == []
+
+
+def test_new_case_defaults_notes():
+    c = case_mod.new_case("t", "tgt", "o")
+    assert c["notes"] == ""
+
+
+def test_schema_rejects_non_string_notes():
+    c = case_mod.new_case("t", "tgt", "o")
+    c["notes"] = 123
+    with pytest.raises(Exception):
+        case_mod.validate(c)
+
+
+def test_schema_accepts_legacy_case_without_notes():
+    c = case_mod.new_case("t", "tgt", "o")
+    del c["notes"]
+    case_mod.validate(c)  # must still validate

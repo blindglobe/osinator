@@ -322,3 +322,43 @@ def test_case_search_by_tag(tmp_path):
     assert result.exit_code == 0
     assert "Tagged" in result.output
     assert "Alpha" not in result.output
+
+
+def test_case_notes_set_append_clear_view(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Notes case", "example.com")
+
+    result = runner.invoke(app, ["case", "notes", case_id], env=env)
+    assert result.exit_code == 0
+    assert "No notes" in result.output
+
+    result = runner.invoke(app, ["case", "notes", case_id, "--set", "first line"], env=env)
+    assert result.exit_code == 0
+
+    result = runner.invoke(app, ["case", "notes", case_id, "--append", "second line"], env=env)
+    assert result.exit_code == 0
+
+    result = runner.invoke(app, ["case", "notes", case_id], env=env)
+    assert result.exit_code == 0
+    assert "first line" in result.output
+    assert "second line" in result.output
+
+    result = runner.invoke(app, ["case", "notes", case_id, "--clear"], env=env)
+    assert result.exit_code == 0
+
+    result = runner.invoke(app, ["case", "notes", case_id], env=env)
+    assert result.exit_code == 0
+    assert "No notes" in result.output
+
+
+def test_case_notes_mutual_exclusion(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Notes case", "example.com")
+
+    result = runner.invoke(app, ["case", "notes", case_id, "--set", "x", "--append", "y"], env=env)
+    assert result.exit_code == 2
+
+    result = runner.invoke(app, ["case", "notes", case_id, "--clear", "--set", "x"], env=env)
+    assert result.exit_code == 2
