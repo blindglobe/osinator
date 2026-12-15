@@ -2,6 +2,7 @@
 git repository so team members can share via git."""
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
 from datetime import datetime, timezone
@@ -45,6 +46,7 @@ def new_case(
         "tags": sorted(set(tags or [])),
         "status": status,
         "notes": "",
+        "attachments": [],
         "entities": [],
         "evidence": [],
     }
@@ -83,6 +85,40 @@ def list_cases(repo: Path) -> list[dict]:
         except Exception:
             continue  # skip malformed files; don't hide them silently in the UI
     return out
+
+
+def attachments_dir(repo: Path) -> Path:
+    return repo / "attachments"
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def attach_file(case: dict, path: Path, repo: Path) -> dict:
+    """Content-address a file into the repo's attachments/ dir and record it
+    on the case. Deduped by hash: attaching the same content twice reuses the
+    stored file and records a new entry only if not already attached."""
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"no such file: {path}")
+    sha = sha256_file(path)
+    size = path.stat().st_size
+    dest_dir = attachments_dir(repo)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / sha
+    if not dest.exists():
+        dest.write_bytes(path.read_bytes())
+    record = {"sha256": sha, "filename": path.name, "size": size, "attached_at": now_iso()}
+    existing = case.get("attachments", [])
+    if not any(a["sha256"] == sha for a in existing):
+        case.setdefault("attachments", []).append(record)
+        case["updated_at"] = now_iso()
+    return record
 
 
 def append_evidence(case: dict, *, source: str, query: str, data: dict) -> dict:

@@ -228,6 +228,42 @@ def case_notes(
     console.print(f"[green]Updated notes[/green] for case {case_id}")
 
 
+@case_app.command("attach")
+def case_attach(
+    case_id: str,
+    path: Path,
+):
+    """Attach a raw evidence file to a case (content-addressed)."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    try:
+        record = case_mod.attach_file(case, path, cfg.cases_repo)
+    except FileNotFoundError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    case_mod.save_case(case, cfg.cases_repo)
+    console.print(f"[green]Attached[/green] {record['filename']} ({record['sha256'][:12]}…, {record['size']} bytes)")
+
+
+@case_app.command("attachments")
+def case_attachments(case_id: str):
+    """List a case's raw attachments."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    attachments = case.get("attachments", [])
+    if not attachments:
+        console.print("[yellow]No attachments.[/yellow]")
+        return
+    t = Table(title=f"Attachments — case {case_id}")
+    t.add_column("sha256")
+    t.add_column("filename")
+    t.add_column("size", justify="right")
+    t.add_column("attached_at")
+    for a in attachments:
+        t.add_row(a["sha256"][:12] + "…", a["filename"], str(a["size"]), a["attached_at"])
+    console.print(t)
+
+
 @case_app.command("report")
 def case_report(case_id: str, out: Optional[Path] = typer.Option(None, "--out", help="Write to file instead of stdout")):
     """Render a case as Markdown."""

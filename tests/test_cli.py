@@ -362,3 +362,34 @@ def test_case_notes_mutual_exclusion(tmp_path):
 
     result = runner.invoke(app, ["case", "notes", case_id, "--clear", "--set", "x"], env=env)
     assert result.exit_code == 2
+
+
+def test_case_attach_and_list(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Attach case", "example.com")
+    f = tmp_path / "evidence.txt"
+    f.write_text("raw evidence content")
+
+    result = runner.invoke(app, ["case", "attach", case_id, str(f)], env=env)
+    assert result.exit_code == 0
+    assert "Attached" in result.output
+
+    result = runner.invoke(app, ["case", "attachments", case_id], env=env)
+    assert result.exit_code == 0
+    assert "evidence.txt" in result.output
+
+    # re-attaching same content does not duplicate
+    result = runner.invoke(app, ["case", "attach", case_id, str(f)], env=env)
+    assert result.exit_code == 0
+    result = runner.invoke(app, ["case", "attachments", case_id], env=env)
+    assert result.output.count("evidence.txt") == 1
+
+
+def test_case_attach_missing_file(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Attach case", "example.com")
+
+    result = runner.invoke(app, ["case", "attach", case_id, str(tmp_path / "nope.txt")], env=env)
+    assert result.exit_code == 1

@@ -118,3 +118,29 @@ def test_schema_accepts_legacy_case_without_notes():
     c = case_mod.new_case("t", "tgt", "o")
     del c["notes"]
     case_mod.validate(c)  # must still validate
+
+
+def test_attach_file_dedup_and_schema(tmp_path):
+    f = tmp_path / "evidence.txt"
+    f.write_text("raw evidence content")
+    case = case_mod.new_case("t", "tgt", "o")
+    repo = tmp_path / "repo"
+
+    record = case_mod.attach_file(case, f, repo)
+    assert record["filename"] == "evidence.txt"
+    assert record["size"] == len("raw evidence content")
+    assert (repo / "attachments" / record["sha256"]).exists()
+    assert case["attachments"][0]["sha256"] == record["sha256"]
+
+    # attaching the same content again does not duplicate the record
+    record2 = case_mod.attach_file(case, f, repo)
+    assert record2["sha256"] == record["sha256"]
+    assert len(case["attachments"]) == 1
+
+    case_mod.validate(case)  # must validate
+
+
+def test_attach_file_missing(tmp_path):
+    case = case_mod.new_case("t", "tgt", "o")
+    with pytest.raises(FileNotFoundError):
+        case_mod.attach_file(case, tmp_path / "nope.txt", tmp_path / "repo")

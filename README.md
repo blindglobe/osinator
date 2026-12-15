@@ -98,6 +98,20 @@ osinator case notes <case-id>
 osinator case notes <case-id> --set "first line"
 osinator case notes <case-id> --append "second line"
 osinator case notes <case-id> --clear
+osinator case attach <case-id> <file>            # content-addressed raw evidence
+osinator case attachments <case-id>
+```
+
+### Attachments
+
+Raw evidence files are stored content-addressed in `<cases_repo>/attachments/<sha256>` —
+the file's SHA-256 is the storage key, so the same content attached twice is stored once
+and recorded once. Each case records `attachments: [{sha256, filename, size, attached_at}]`
+(additive, optional in the schema).
+
+```bash
+osinator case attach <case-id> ./report.txt
+osinator case attachments <case-id>
 ```
 
 ### API keys

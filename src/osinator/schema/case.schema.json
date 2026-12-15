@@ -26,6 +26,21 @@
       "type": "string",
       "description": "Free-form notes/annotations for this case."
     },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sha256", "filename", "size", "attached_at"],
+        "properties": {
+          "sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+          "filename": {"type": "string", "minLength": 1},
+          "size": {"type": "integer", "minimum": 0},
+          "attached_at": {"type": "string", "format": "date-time"}
+        },
+        "additionalProperties": false
+      },
+      "description": "Content-addressed raw evidence files (stored in <repo>/attachments/<sha256>)."
+    },
     "entities": {
       "type": "array",
       "items": {
