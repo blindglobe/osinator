@@ -19,9 +19,9 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
   graph export (`osinator case graph`), Markdown reports, audit log, keyring
   key storage, git workflow, case search/filter, notes, tags/status, raw
   evidence attachments, export/import, example-cases command
-- **Tests**: 147 local + 8 internet-marked (local tests are the gate)
+- **Tests**: 151 local + 8 internet-marked (local tests are the gate)
 - **In progress**: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- **Next step**: #33 (`osinator doctor`), then #29 (CI test matrix + lint + mypy)
+- **Next step**: #29 (CI test matrix + lint + mypy), then #30 shell completions / #31 man page
 - **Known issue**: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable and must be deselected by
   default; local tests are the gate.
@@ -91,7 +91,7 @@ completed in one must be reflected in the other. See AGENTS.md → "Backlog sync
 - ⬜ Shell completions (`osinator --install-completion`)
 - ⬜ Man page / richer `--help`
 - ⬜ Versioned releases + PyPI publishing
-- ⬜ `osinator doctor` — environment/config sanity check
+- ✅ `osinator doctor` — environment/config sanity check
 
 ## Epic 8 — Local LLM interface
 

@@ -103,6 +103,7 @@ osinator case attachments <case-id>
 osinator case export <case-id>                  # portable bundle (case.json + attachments)
 osinator case import <bundle.zip>
 osinator example-cases                          # throwaway git cases repo in /tmp (--clean to remove)
+osinator doctor                                 # environment/config sanity check
 ```
 
 ### Attachments

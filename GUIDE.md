@@ -210,6 +210,18 @@ osinator repo push
 
 Commit/push cases as you work — one file per case keeps merges clean.
 
+## 7.3 Doctor — sanity check
+
+`osinator doctor` is a local, no-network checklist of your setup: Python
+version, git on PATH, config file parses, cases repo exists and is a git
+repository, audit log parent writable, ethics gate, source opt-ins, API key
+resolution, case files validate, and repo git status. Hard failures exit 1;
+soft issues warn. It is the first thing to run when something looks wrong.
+
+```bash
+osinator doctor
+```
+
 ## 8. Testing
 
 ```bash

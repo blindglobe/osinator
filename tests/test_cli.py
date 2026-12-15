@@ -8,12 +8,13 @@ from osinator.cli import app
 runner = CliRunner()
 
 
-def _write_config(tmp_path, sources=None):
+def _write_config(tmp_path, sources=None, cases_repo=None):
     sources = sources if sources is not None else {"dns": True}
     src_lines = "\n".join(f"{name} = {str(v).lower()}" for name, v in sources.items())
+    repo = cases_repo if cases_repo is not None else tmp_path / "cases"
     cfg = tmp_path / "config.toml"
     cfg.write_text(
-        f'cases_repo = "{tmp_path}/cases"\n'
+        f'cases_repo = "{repo}"\n'
         f'audit_log = "{tmp_path}/audit.jsonl"\n'
         "[ethics]\n"
         "enabled = true\n"
@@ -461,3 +462,39 @@ def test_example_cases_refuses_to_overwrite(tmp_path):
     result = runner.invoke(app, ["example-cases", "--path", str(target)])
     assert result.exit_code == 1
     assert "already exists" in result.output
+
+
+def test_doctor_fails_when_repo_missing(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["doctor"], env=env)
+    assert result.exit_code == 1
+    assert "FAIL" in result.output
+
+
+def test_doctor_fails_when_repo_not_git(tmp_path):
+    repo = tmp_path / "cases"
+    repo.mkdir()
+    cfg = _write_config(tmp_path, cases_repo=repo)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["doctor"], env=env)
+    assert result.exit_code == 1
+    assert "git repository" in result.output
+
+
+def test_doctor_passes_with_valid_setup(git_cases_repo, tmp_path):
+    cfg = _write_config(tmp_path, cases_repo=git_cases_repo)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["doctor"], env=env)
+    assert result.exit_code == 0
+    assert "All checks passed" in result.output
+
+
+def test_doctor_warns_when_ethics_disabled(tmp_path):
+    cfg = _write_config(tmp_path)
+    text = cfg.read_text().replace("enabled = true", "enabled = false")
+    cfg.write_text(text)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    result = runner.invoke(app, ["doctor"], env=env)
+    assert "ethics gate enabled" in result.output
+    assert "WARN" in result.output

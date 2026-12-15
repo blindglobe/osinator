@@ -271,9 +271,12 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #33 — `osinator doctor`
 **Labels**: epic, quality
-**Status**: open
+**Status**: closed
 **Description**: Environment/config sanity check.
-**Acceptance criteria**: command; tests
+**Acceptance criteria**:
+- [x] `doctor` command — Python/git/config/repo/audit-log/ethics/API-keys/case-file checks
+- [x] Exits 1 on hard failure (missing repo, not a git repo, unparseable config); warns on soft issues
+- [x] Tests (fail on missing repo, fail on non-git repo, pass on valid setup, ethics-disabled warning)
 
 ## Epic 8 — Local LLM interface
 
@@ -371,9 +374,9 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   graph export (`osinator case graph`), Markdown reports, audit log, keyring
   storage, git workflow, case search/filter, notes, tags/status, raw
   evidence attachments, export/import, example-cases command
-- Tests: 147 local + 8 internet-marked (local tests are the gate)
+- Tests: 151 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 7 — Quality & distribution (Epics 1–3 complete)
-- Next step: #33 (`osinator doctor`), then #29 (CI test matrix + lint + mypy)
+- Next step: #29 (CI test matrix + lint + mypy), then #30 shell completions / #31 man page
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

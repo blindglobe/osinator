@@ -10,7 +10,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import __version__, adapters, case as case_mod, config as config_mod, examples as examples_mod, extract as extract_mod, graph as graph_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
+from . import __version__, adapters, case as case_mod, config as config_mod, doctor as doctor_mod, examples as examples_mod, extract as extract_mod, graph as graph_mod, keys, normalize as normalize_mod, provenance as provenance_mod, repo as repo_mod, report as report_mod, timeline as timeline_mod
 
 app = typer.Typer(
     help=f"Single-person CLI for OSINT investigations. v{__version__}",
@@ -505,6 +505,30 @@ def example_cases(
     console.print(f"Config: {cfg}")
     console.print(f"Use it with: OSINATOR_CONFIG={cfg} osinator case list")
     console.print("Clean up with: osinator example-cases --clean")
+
+
+@app.command("doctor")
+def doctor():
+    """Environment/config sanity check — local, no network."""
+    checks, ok = doctor_mod.run()
+    table = Table(title="osinator doctor")
+    table.add_column("check", style="bold")
+    table.add_column("status")
+    table.add_column("detail")
+    for c in checks:
+        if c.ok:
+            status = "[green]PASS[/green]"
+        elif c.hard:
+            status = "[red]FAIL[/red]"
+        else:
+            status = "[yellow]WARN[/yellow]"
+        table.add_row(c.name, status, c.detail)
+    console.print(table)
+    if ok:
+        console.print("[green]All checks passed.[/green]")
+    else:
+        console.print("[red]Hard checks failed — see FAIL rows above.[/red]")
+        raise typer.Exit(1)
 
 
 @app.command("version")
