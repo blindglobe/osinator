@@ -393,3 +393,45 @@ def test_case_attach_missing_file(tmp_path):
 
     result = runner.invoke(app, ["case", "attach", case_id, str(tmp_path / "nope.txt")], env=env)
     assert result.exit_code == 1
+
+
+def test_case_export_import_round_trip(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Export case", "example.com")
+    f = tmp_path / "evidence.txt"
+    f.write_text("raw evidence content")
+    runner.invoke(app, ["case", "attach", case_id, str(f)], env=env)
+
+    bundle = tmp_path / "bundle.zip"
+    result = runner.invoke(app, ["case", "export", case_id, "--out", str(bundle)], env=env)
+    assert result.exit_code == 0
+    assert bundle.exists()
+
+    # import into a second repo via a temp config
+    cfg2 = _write_config(tmp_path / "second") if False else None
+    # simpler: point OSINATOR_CONFIG at a second config in another dir
+    second = tmp_path / "second"
+    second.mkdir()
+    cfg2 = _write_config(second)
+    env2 = {"OSINATOR_CONFIG": str(cfg2)}
+    result = runner.invoke(app, ["case", "import", str(bundle)], env=env2)
+    assert result.exit_code == 0
+    assert "Imported" in result.output
+
+    result = runner.invoke(app, ["case", "list"], env=env2)
+    assert "Export case" in result.output
+
+
+def test_case_import_conflict_exits(tmp_path):
+    cfg = _write_config(tmp_path)
+    env = {"OSINATOR_CONFIG": str(cfg)}
+    case_id = _create_case(tmp_path, env, "Conflict case", "example.com")
+
+    bundle = tmp_path / "bundle.zip"
+    result = runner.invoke(app, ["case", "export", case_id, "--out", str(bundle)], env=env)
+    assert result.exit_code == 0
+
+    result = runner.invoke(app, ["case", "import", str(bundle)], env=env)
+    assert result.exit_code == 1
+    assert "already exists" in result.output

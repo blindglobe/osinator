@@ -144,3 +144,71 @@ def test_attach_file_missing(tmp_path):
     case = case_mod.new_case("t", "tgt", "o")
     with pytest.raises(FileNotFoundError):
         case_mod.attach_file(case, tmp_path / "nope.txt", tmp_path / "repo")
+
+
+def test_export_import_round_trip(tmp_path):
+    import zipfile
+
+    repo = tmp_path / "repo"
+    case = case_mod.new_case("Round trip", "example.com", "alice", tags=["infra"], status="closed")
+    f = tmp_path / "evidence.txt"
+    f.write_text("raw evidence content")
+    case_mod.attach_file(case, f, repo)
+    case_mod.save_case(case, repo)
+
+    bundle = tmp_path / "bundle.zip"
+    case_mod.export_case(case, repo, bundle)
+
+    repo2 = tmp_path / "repo2"
+    imported = case_mod.import_case(bundle, repo2)
+    assert imported["id"] == case["id"]
+    assert imported["title"] == "Round trip"
+    assert imported["tags"] == ["infra"]
+    assert imported["status"] == "closed"
+    assert imported["attachments"][0]["sha256"] == case["attachments"][0]["sha256"]
+    assert (repo2 / "attachments" / case["attachments"][0]["sha256"]).read_text() == "raw evidence content"
+
+
+def test_import_rejects_conflict_and_force_overwrites(tmp_path):
+    repo = tmp_path / "repo"
+    case = case_mod.new_case("Existing", "example.com", "alice")
+    case_mod.save_case(case, repo)
+
+    bundle = tmp_path / "bundle.zip"
+    case_mod.export_case(case, repo, bundle)
+
+    with pytest.raises(FileExistsError):
+        case_mod.import_case(bundle, repo)
+
+    case2 = case_mod.new_case("Other", "example.com", "bob")
+    case2["id"] = case["id"]  # same id, different content
+    import zipfile
+    with zipfile.ZipFile(bundle, "w") as zf:
+        zf.writestr("case.json", json.dumps(case2, indent=2))
+    imported = case_mod.import_case(bundle, repo, force=True)
+    assert imported["title"] == "Other"
+
+
+def test_import_rejects_missing_and_corrupt(tmp_path):
+    repo = tmp_path / "repo"
+    with pytest.raises(FileNotFoundError):
+        case_mod.import_case(tmp_path / "nope.zip", repo)
+
+    bad = tmp_path / "bad.zip"
+    import zipfile
+    with zipfile.ZipFile(bad, "w") as zf:
+        zf.writestr("readme.txt", "not a bundle")
+    with pytest.raises(ValueError, match="case.json"):
+        case_mod.import_case(bad, repo)
+
+
+def test_export_missing_attachment(tmp_path):
+    repo = tmp_path / "repo"
+    case = case_mod.new_case("Missing att", "example.com", "alice")
+    f = tmp_path / "evidence.txt"
+    f.write_text("raw evidence")
+    case_mod.attach_file(case, f, repo)
+    # delete the attachment file to simulate drift
+    (repo / "attachments" / case["attachments"][0]["sha256"]).unlink()
+    with pytest.raises(FileNotFoundError):
+        case_mod.export_case(case, repo, tmp_path / "bundle.zip")

@@ -264,6 +264,41 @@ def case_attachments(case_id: str):
     console.print(t)
 
 
+@case_app.command("export")
+def case_export(
+    case_id: str,
+    out: Optional[Path] = typer.Option(None, "--out", help="Write the bundle here (default: <id>.zip)"),
+):
+    """Export a case (JSON + attachments) as a portable bundle."""
+    cfg = _cfg()
+    case = case_mod.load_case(case_id, cfg.cases_repo)
+    out = out or Path(f"{case_id}.zip")
+    try:
+        case_mod.export_case(case, cfg.cases_repo, out)
+    except FileNotFoundError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    console.print(f"[green]Exported[/green] case {case_id} -> {out}")
+
+
+@case_app.command("import")
+def case_import(
+    bundle: Path,
+    force: bool = typer.Option(False, "--force", help="Overwrite an existing case with the same id"),
+):
+    """Import a portable bundle into the shared cases repo."""
+    cfg = _cfg()
+    try:
+        case = case_mod.import_case(bundle, cfg.cases_repo, force=force)
+    except (FileNotFoundError, FileExistsError) as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    except (ValueError, KeyError, json.JSONDecodeError) as exc:
+        console.print(f"[red]Invalid bundle:[/red] {exc}")
+        raise typer.Exit(1)
+    console.print(f"[green]Imported[/green] case {case['id']} -> {case_mod.case_path(cfg.cases_repo, case['id'])}")
+
+
 @case_app.command("report")
 def case_report(case_id: str, out: Optional[Path] = typer.Option(None, "--out", help="Write to file instead of stdout")):
     """Render a case as Markdown."""

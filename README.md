@@ -100,6 +100,8 @@ osinator case notes <case-id> --append "second line"
 osinator case notes <case-id> --clear
 osinator case attach <case-id> <file>            # content-addressed raw evidence
 osinator case attachments <case-id>
+osinator case export <case-id>                  # portable bundle (case.json + attachments)
+osinator case import <bundle.zip>
 ```
 
 ### Attachments
@@ -112,6 +114,19 @@ and recorded once. Each case records `attachments: [{sha256, filename, size, att
 ```bash
 osinator case attach <case-id> ./report.txt
 osinator case attachments <case-id>
+```
+
+### Export / import
+
+`case export` writes a portable bundle — `case.json` plus the raw attachments
+(`attachments/<sha256>`) — as a zip. `case import` extracts it into the
+configured cases repo: it validates the case against the schema, verifies
+every attachment's SHA-256, and refuses to overwrite an existing case unless
+`--force` is given.
+
+```bash
+osinator case export <case-id> --out bundle.zip
+osinator case import bundle.zip          # or --force to overwrite
 ```
 
 ### API keys

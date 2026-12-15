@@ -151,9 +151,13 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
 
 ### #15 — Case export/import
 **Labels**: epic, ux
-**Status**: open
+**Status**: closed
 **Description**: Portable bundle (JSON + evidence zip).
-**Acceptance criteria**: round-trip export/import; tests
+**Acceptance criteria**:
+- [x] `case export` / `case import` commands (round-trip)
+- [x] Schema validation + attachment hash verification on import
+- [x] Refuses to overwrite existing case unless `--force`
+- [x] Tests
 
 ## Epic 4 — Reporting & output
 
@@ -368,7 +372,7 @@ and vice versa; status changes must propagate both ways. See AGENTS.md →
   storage, git workflow
 - Tests: 113 local + 8 internet-marked (local tests are the gate)
 - In progress: Epic 2 — Enrichment & analysis (5 of 5 done — Epic 2 complete)
-- Next step: Epic 3 — Case UX & storage (#11, #12, #13, #14 done; remaining: #15 export/import)
+- Next step: Epic 3 complete — Epic 4 (reporting) or #29 (CI) next
 - Known issue: crt.sh is flaky (intermittent 502s / read timeouts) — the
   internet-marked subdomain test is unreliable; local tests are the gate.
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+import zipfile
 from datetime import datetime, timezone
 from importlib import resources
 from pathlib import Path
@@ -126,6 +127,51 @@ def append_evidence(case: dict, *, source: str, query: str, data: dict) -> dict:
         {"source": source, "query": query, "fetched_at": now_iso(), "data": data}
     )
     case["updated_at"] = now_iso()
+    return case
+
+
+def export_case(case: dict, repo: Path, out_path: Path) -> Path:
+    """Write a portable bundle: case.json + attachments/<sha256>."""
+    out_path = Path(out_path)
+    with zipfile.ZipFile(out_path, "w") as zf:
+        zf.writestr("case.json", json.dumps(case, indent=2) + "\n")
+        for a in case.get("attachments", []):
+            p = attachments_dir(repo) / a["sha256"]
+            if not p.exists():
+                raise FileNotFoundError(
+                    f"attachment missing: {a['sha256']} ({a['filename']})"
+                )
+            zf.write(p, f"attachments/{a['sha256']}")
+    return out_path
+
+
+def import_case(bundle_path: Path, repo: Path, *, force: bool = False) -> dict:
+    """Extract a bundle into the repo. Validates the case against the schema,
+    verifies attachment hashes, and refuses to overwrite an existing case
+    unless force=True. Returns the imported case dict."""
+    bundle_path = Path(bundle_path)
+    if not bundle_path.is_file():
+        raise FileNotFoundError(f"no such bundle: {bundle_path}")
+    with zipfile.ZipFile(bundle_path) as zf:
+        names = set(zf.namelist())
+        if "case.json" not in names:
+            raise ValueError("bundle is missing case.json")
+        case = json.loads(zf.read("case.json"))
+        validate(case)
+        dest = case_path(repo, case["id"])
+        if dest.exists() and not force:
+            raise FileExistsError(f"case {case['id']} already exists in the repo")
+        dest_dir = attachments_dir(repo)
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        for a in case.get("attachments", []):
+            member = f"attachments/{a['sha256']}"
+            if member not in names:
+                raise ValueError(f"bundle is missing attachment {a['sha256']} ({a['filename']})")
+            data = zf.read(member)
+            if hashlib.sha256(data).hexdigest() != a["sha256"]:
+                raise ValueError(f"attachment hash mismatch: {a['sha256']}")
+            (dest_dir / a["sha256"]).write_bytes(data)
+    save_case(case, repo)
     return case
 
 
